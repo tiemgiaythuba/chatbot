@@ -297,6 +297,16 @@
     .catalog-sort-option.selected { background:#F4F0E8; font-weight:600; }
     .catalog-sort-option svg { width:16px; height:16px; color:var(--primary); flex-shrink:0; }
     .catalog-sort-option:not(.selected) svg { visibility:hidden; }
+    .channel-native-select { display:none !important; }
+    .contact-channel-dropdown { width:100%; min-width:0; }
+    .contact-channel-dropdown .catalog-sort-trigger { gap:6px; padding:8px 9px; font-size:12px; }
+    .contact-channel-option { width:100%; min-height:38px; display:flex; align-items:center; justify-content:space-between; gap:10px; border:0; border-radius:10px; background:transparent; color:var(--text-main); padding:8px 10px; text-align:left; font:inherit; font-size:13px; cursor:pointer; }
+    .contact-channel-option:hover, .contact-channel-option:focus-visible { background:var(--bg-soft); }
+    .contact-channel-option.selected { background:#F4F0E8; font-weight:600; }
+    .contact-channel-option svg { width:16px; height:16px; color:var(--primary); flex-shrink:0; }
+    .contact-channel-option:not(.selected) svg { visibility:hidden; }
+    .contact-channel-menu { left:0; right:auto; width:100%; min-width:0; max-width:100%; transform-origin:top left; }
+    .contact-channel-option { gap:6px; padding:8px; font-size:12px; white-space:nowrap; }
     .catalog-filter-row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:10px; }
     .catalog-stock-toggle { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:6px 10px; border:1px solid var(--border); border-radius:999px; background:var(--bg-card); color:var(--text-muted); font-size:12px; cursor:pointer; }
     .catalog-stock-toggle.active { background:var(--accent-soft); border-color:#B7D3BA; color:#2E5A36; font-weight:600; }
@@ -1764,12 +1774,24 @@
           <div class="form-group">
             <label for="custHandle">Kênh xác nhận đơn (để tiệm liên hệ đúng bạn) *</label>
             <div class="form-row-2">
-              <select id="custPlatform" aria-label="Nền tảng liên hệ" class="form-select" onchange="handlePlatformChange()">
+              <select id="custPlatform" aria-label="Nền tảng liên hệ" class="form-select channel-native-select" tabindex="-1" aria-hidden="true" onchange="handlePlatformChange()">
                 <option value="Instagram">Instagram</option>
                 <option value="Threads">Threads</option>
                 <option value="Facebook">Facebook</option>
                 <option value="Zalo">Zalo (SĐT trên)</option>
               </select>
+              <div class="catalog-sort-wrap contact-channel-dropdown" id="custPlatformDropdown">
+                <button type="button" class="catalog-sort-trigger" id="custPlatformTrigger" aria-label="Chọn kênh xác nhận đơn" aria-haspopup="listbox" aria-expanded="false" aria-controls="custPlatformMenu" onclick="toggleContactChannelDropdown('custPlatform', event)">
+                  <span class="contact-channel-label">Instagram</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+                <div class="catalog-sort-menu contact-channel-menu" id="custPlatformMenu" role="listbox" aria-label="Kênh xác nhận đơn">
+                  <button type="button" class="contact-channel-option selected" data-channel-value="Instagram" role="option" aria-selected="true" onclick="selectContactChannel('custPlatform','Instagram',event)"><span>Instagram</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
+                  <button type="button" class="contact-channel-option" data-channel-value="Threads" role="option" aria-selected="false" onclick="selectContactChannel('custPlatform','Threads',event)"><span>Threads</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
+                  <button type="button" class="contact-channel-option" data-channel-value="Facebook" role="option" aria-selected="false" onclick="selectContactChannel('custPlatform','Facebook',event)"><span>Facebook</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
+                  <button type="button" class="contact-channel-option" data-channel-value="Zalo" role="option" aria-selected="false" onclick="selectContactChannel('custPlatform','Zalo',event)"><span>Zalo (SĐT trên)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
+                </div>
+              </div>
               <input type="text" id="custHandle" class="form-input" placeholder="Nhập @username (VD: @tiemgiay.thuba)" oninput="handleSocialInput()" onblur="cleanSocialInputOnBlur()" required />
             </div>
             <div class="social-hint-box" id="socialHintBox">
@@ -1782,11 +1804,22 @@
             <div class="zalo-backup-box" id="zaloBackupGroup" style="display:none;">
               <label for="custBackupHandle" class="zalo-backup-label">Tài khoản liên lạc dự phòng</label>
               <div class="form-row-2">
-                <select id="custBackupPlatform" aria-label="Nền tảng dự phòng" class="form-select" onchange="handleBackupPlatformChange()">
+                <select id="custBackupPlatform" aria-label="Nền tảng dự phòng" class="form-select channel-native-select" tabindex="-1" aria-hidden="true" onchange="handleBackupPlatformChange()">
                   <option value="Instagram">Instagram</option>
                   <option value="Facebook">Facebook</option>
                   <option value="Threads">Threads</option>
                 </select>
+                <div class="catalog-sort-wrap contact-channel-dropdown" id="custBackupPlatformDropdown">
+                  <button type="button" class="catalog-sort-trigger" id="custBackupPlatformTrigger" aria-label="Chọn kênh liên hệ dự phòng" aria-haspopup="listbox" aria-expanded="false" aria-controls="custBackupPlatformMenu" onclick="toggleContactChannelDropdown('custBackupPlatform', event)">
+                    <span class="contact-channel-label">Instagram</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                  </button>
+                  <div class="catalog-sort-menu contact-channel-menu" id="custBackupPlatformMenu" role="listbox" aria-label="Kênh liên hệ dự phòng">
+                    <button type="button" class="contact-channel-option selected" data-channel-value="Instagram" role="option" aria-selected="true" onclick="selectContactChannel('custBackupPlatform','Instagram',event)"><span>Instagram</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
+                    <button type="button" class="contact-channel-option" data-channel-value="Facebook" role="option" aria-selected="false" onclick="selectContactChannel('custBackupPlatform','Facebook',event)"><span>Facebook</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
+                    <button type="button" class="contact-channel-option" data-channel-value="Threads" role="option" aria-selected="false" onclick="selectContactChannel('custBackupPlatform','Threads',event)"><span>Threads</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
+                  </div>
+                </div>
                 <input type="text" id="custBackupHandle" class="form-input" placeholder="Nhập @username (khuyến khích)" oninput="saveCustomerDraft()" onblur="cleanBackupSocialInputOnBlur()" />
               </div>
               <div class="zalo-backup-note">
@@ -2196,12 +2229,93 @@
       }
     }
 
+    function syncContactChannelDropdown(selectId) {
+      const select = document.getElementById(selectId);
+      const wrap = document.getElementById(selectId + "Dropdown");
+      if (!select || !wrap) return;
+      const selectedOption = select.options[select.selectedIndex];
+      const label = wrap.querySelector(".contact-channel-label");
+      if (label && selectedOption) label.textContent = selectedOption.textContent;
+      wrap.querySelectorAll(".contact-channel-option").forEach(option => {
+        const selected = option.dataset.channelValue === select.value;
+        option.classList.toggle("selected", selected);
+        option.setAttribute("aria-selected", String(selected));
+      });
+    }
+
+    function closeContactChannelDropdown(selectId, restoreFocus = false) {
+      const wrap = document.getElementById(selectId + "Dropdown");
+      if (!wrap) return;
+      wrap.classList.remove("open");
+      const trigger = document.getElementById(selectId + "Trigger");
+      if (trigger) {
+        trigger.setAttribute("aria-expanded", "false");
+        if (restoreFocus) trigger.focus();
+      }
+    }
+
+    function toggleContactChannelDropdown(selectId, event, forceOpen) {
+      if (event) event.stopPropagation();
+      const wrap = document.getElementById(selectId + "Dropdown");
+      const trigger = document.getElementById(selectId + "Trigger");
+      if (!wrap || !trigger) return;
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !wrap.classList.contains("open");
+      ["custPlatform", "custBackupPlatform"].forEach(id => closeContactChannelDropdown(id));
+      if (!shouldOpen) return;
+      toggleCatalogSortMenu(false);
+      wrap.classList.add("open");
+      trigger.setAttribute("aria-expanded", "true");
+      syncContactChannelDropdown(selectId);
+    }
+
+    function selectContactChannel(selectId, value, event) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      const select = document.getElementById(selectId);
+      if (!select || !Array.from(select.options).some(option => option.value === value)) return;
+      select.value = value;
+      syncContactChannelDropdown(selectId);
+      closeContactChannelDropdown(selectId);
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      document.getElementById(selectId + "Trigger")?.focus();
+    }
+
+    function handleContactChannelDropdownKeydown(event) {
+      if (event.key === "Escape") {
+        const openWrap = document.querySelector(".contact-channel-dropdown.open");
+        if (openWrap) {
+          const selectId = openWrap.id.replace(/Dropdown$/, "");
+          closeContactChannelDropdown(selectId, true);
+          event.stopPropagation();
+        }
+        return;
+      }
+      if (!(["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))) return;
+      const trigger = event.target.closest?.(".contact-channel-dropdown .catalog-sort-trigger");
+      const option = event.target.closest?.(".contact-channel-option");
+      if (trigger && event.key === "ArrowDown") {
+        const selectId = trigger.id.replace(/Trigger$/, "");
+        toggleContactChannelDropdown(selectId, event, true);
+        const selected = document.querySelector(`#${selectId}Menu .contact-channel-option[aria-selected="true"]`);
+        selected?.focus();
+        event.preventDefault();
+      } else if (option) {
+        const options = [...option.closest(".contact-channel-menu").querySelectorAll(".contact-channel-option")];
+        const currentIndex = options.indexOf(option);
+        const nextIndex = event.key === "Home" ? 0
+          : event.key === "End" ? options.length - 1
+          : (currentIndex + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+        options[nextIndex]?.focus();
+        event.preventDefault();
+      }
+    }
+
     function handleBackupPlatformChange(skipSave = false) {
       const bPlatEl = document.getElementById("custBackupPlatform");
       const bHandleEl = document.getElementById("custBackupHandle");
       if (!bPlatEl || !bHandleEl) return;
 
       const bPlat = bPlatEl.value;
+      syncContactChannelDropdown("custBackupPlatform");
       if (bPlat === "Facebook") {
         bHandleEl.placeholder = "Link Facebook";
       } else {
@@ -2303,6 +2417,7 @@
 
     function handlePlatformChange() {
       zaloManualEdited = false;
+      syncContactChannelDropdown("custPlatform");
       updateSocialPlatformUi(false);
       saveCustomerDraft();
     }
@@ -4717,6 +4832,8 @@
       updatePromoBanner();
       loadCartFromStorage();
       loadCustomerDraft();
+      syncContactChannelDropdown("custPlatform");
+      syncContactChannelDropdown("custBackupPlatform");
       chatHistory = [{ role: "model", text: WELCOME_MESSAGE }];
       appendBotMessage(WELCOME_MESSAGE);
       const search = document.getElementById("productSearch");
@@ -4731,9 +4848,14 @@
       document.addEventListener("click", event => {
         const wrap = document.getElementById("catalogSortWrap");
         if (wrap && !wrap.contains(event.target)) toggleCatalogSortMenu(false);
+        ["custPlatform", "custBackupPlatform"].forEach(id => {
+          const channelWrap = document.getElementById(id + "Dropdown");
+          if (channelWrap && !channelWrap.contains(event.target)) closeContactChannelDropdown(id);
+        });
       });
       document.addEventListener("keydown", event => {
         if (event.key === "Escape") { toggleCatalogSortMenu(false); closeBuyerGuide(); }
+        handleContactChannelDropdownKeydown(event);
         trapBuyerGuideFocus(event);
       });
       updateCatalogSortUi();
