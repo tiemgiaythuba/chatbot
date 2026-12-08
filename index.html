@@ -1580,7 +1580,7 @@
         <button type="button" class="header-icon-btn" id="orderLookupHeaderBtn" onclick="openLookupOrderModal()" title="Tra cứu đơn hàng" aria-label="Tra cứu đơn hàng">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
         </button>
-        <button type="button" class="header-icon-btn feedback-trigger" id="feedbackHeaderBtn" onclick="openFeedbackPanel()" title="Feedback khách hàng" aria-label="Xem feedback khách hàng">
+        <button type="button" class="header-icon-btn feedback-trigger" id="feedbackHeaderBtn" onclick="openFeedbackPanel()" title="Đánh giá khách hàng" aria-label="Xem đánh giá khách hàng">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"></path></svg>
         </button>
         <button type="button" class="header-icon-btn cart-trigger" onclick="openCart()" title="Mở giỏ hàng" aria-label="Mở giỏ hàng">
@@ -1634,7 +1634,7 @@
         </div>
         <div class="cat-filter" id="catFilter"></div>
         <div class="catalog-tools">
-          <label class="catalog-search-wrap" for="productSearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="productSearch" class="catalog-search" type="search" placeholder="Tìm tên, kích thước, màu, chủ đề, công dụng..." autocomplete="off" /></label>
+          <label class="catalog-search-wrap" for="productSearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="productSearch" class="catalog-search" type="search" placeholder="Tìm theo tên, kích thước, màu, chủ đề hoặc công dụng" autocomplete="off" /></label>
           <div class="catalog-actions">
           <div class="catalog-sort-wrap catalog-sort" id="catalogSortWrap">
             <button type="button" class="catalog-sort-trigger" id="catalogSortTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="catalogSortMenu">
@@ -1647,7 +1647,7 @@
               <button type="button" class="catalog-sort-option" data-sort-value="priceAsc" role="option" aria-selected="false"><span>Giá thấp đến cao</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
             </div>
           </div>
-          <button type="button" class="catalog-refresh-btn" id="catalogRefreshBtn" aria-label="Làm mới danh mục" title="Tải lại sản phẩm và feedback" onclick="refreshCatalog(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"></path><path d="M4 17v-5h5"></path><path d="M5.6 9a7 7 0 0 1 11.55-2.6L20 12M4 12l2.85 5.6A7 7 0 0 0 18.4 15"></path></svg></button>
+          <button type="button" class="catalog-refresh-btn" id="catalogRefreshBtn" aria-label="Tải lại sản phẩm và đánh giá" title="Tải lại sản phẩm và đánh giá" onclick="refreshCatalog(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"></path><path d="M4 17v-5h5"></path><path d="M5.6 9a7 7 0 0 1 11.55-2.6L20 12M4 12l2.85 5.6A7 7 0 0 0 18.4 15"></path></svg></button>
           </div>
         </div>
         <div class="catalog-filter-row" id="activeProductFilters">
@@ -1699,11 +1699,11 @@
     <div class="drawer-panel feedback-panel">
       <div class="drawer-header">
         <span class="drawer-title">Khách hàng của tiệm nói gì?</span>
-        <button type="button" class="close-btn" aria-label="Đóng feedback" onclick="closeFeedbackPanel()">×</button>
+        <button type="button" class="close-btn" aria-label="Đóng đánh giá" onclick="closeFeedbackPanel()">×</button>
       </div>
       <div class="drawer-body">
         <div id="feedbackList" class="feedback-list">
-          <div style="text-align:center; padding:20px 8px; color:var(--text-muted); font-size:13px;">Đang tải feedback...</div>
+          <div style="text-align:center; padding:20px 8px; color:var(--text-muted); font-size:13px;">Đang tải đánh giá...</div>
         </div>
       </div>
     </div>
@@ -1712,7 +1712,7 @@
   <div class="drawer-backdrop" id="cartDrawer" onclick="if(event.target===this) closeCart()">
     <div class="drawer-panel">
       <div class="drawer-header">
-        <span class="drawer-title">Giỏ hàng & Thông tin nhận giấy</span>
+        <span class="drawer-title">Giỏ hàng và thông tin giao hàng</span>
         <button type="button" class="close-btn" aria-label="Đóng giỏ hàng" onclick="closeCart()">×</button>
       </div>
       <div class="drawer-body">
@@ -1720,7 +1720,7 @@
 
         <!-- Khung nhập mã Voucher riêng của khách hàng -->
         <div class="voucher-card" id="voucherBox" style="display:none;">
-          <label for="voucherCodeInput" style="font-size:12.5px; font-weight:600; color:var(--primary);">Mã ưu đãi / Voucher riêng (nếu có)</label>
+          <label for="voucherCodeInput" style="font-size:12.5px; font-weight:600; color:var(--primary);">Mã ưu đãi (nếu có)</label>
           <div class="voucher-input-row">
             <input type="text" id="voucherCodeInput" class="form-input" style="padding:8px 11px; text-transform:uppercase; font-weight:600;" placeholder="Nhập mã" oninput="this.value=this.value.toUpperCase().replace(/\s+/g,'')" />
             <button type="button" id="applyVoucherBtn" class="btn-order" style="padding:8px 13px;" onclick="applyCustomerVoucher()">Áp dụng</button>
@@ -1731,7 +1731,7 @@
 
         <!-- Cảnh báo thời gian giao hàng 2–3 tuần khi đơn có món đặt làm thủ công -->
         <div id="preorderCartNotice" class="preorder-notice-box" style="display:none;">
-          Đơn hàng có sản phẩm đặt làm trước. Tiệm sẽ hoàn thiện và giao chung toàn bộ đơn sau <strong>2–3 tuần</strong> kể từ ngày xác nhận.
+          Đơn có sản phẩm đặt làm trước. Tiệm sẽ hoàn thiện và giao toàn bộ sau <strong>2–3 tuần</strong> kể từ ngày xác nhận.
         </div>
 
         <div id="freeshipProgressBox" style="display:none;"></div>
@@ -1758,7 +1758,7 @@
         <form id="checkoutForm" style="display:none; flex-direction:column; gap:11px;" onsubmit="submitOrder(event)">
           <div class="form-group">
             <label for="custName">Tên người nhận *</label>
-            <input type="text" id="custName" class="form-input" placeholder="Nhập họ tên người nhận hàng" oninput="saveCustomerDraft()" required />
+            <input type="text" id="custName" class="form-input" placeholder="Nhập họ tên" oninput="saveCustomerDraft()" required />
           </div>
 
           <div class="form-group">
@@ -1772,7 +1772,7 @@
           </div>
 
           <div class="form-group">
-            <label for="custHandle">Kênh xác nhận đơn (để tiệm liên hệ đúng bạn) *</label>
+            <label for="custHandle">Kênh liên hệ xác nhận đơn *</label>
             <div class="form-row-2">
               <select id="custPlatform" aria-label="Nền tảng liên hệ" class="form-select channel-native-select" tabindex="-1" aria-hidden="true" onchange="handlePlatformChange()">
                 <option value="Instagram">Instagram</option>
@@ -1781,7 +1781,7 @@
                 <option value="Zalo">Zalo (SĐT trên)</option>
               </select>
               <div class="catalog-sort-wrap contact-channel-dropdown" id="custPlatformDropdown">
-                <button type="button" class="catalog-sort-trigger" id="custPlatformTrigger" aria-label="Chọn kênh xác nhận đơn" aria-haspopup="listbox" aria-expanded="false" aria-controls="custPlatformMenu" onclick="toggleContactChannelDropdown('custPlatform', event)">
+                <button type="button" class="catalog-sort-trigger" id="custPlatformTrigger" aria-label="Chọn kênh liên hệ xác nhận đơn" aria-haspopup="listbox" aria-expanded="false" aria-controls="custPlatformMenu" onclick="toggleContactChannelDropdown('custPlatform', event)">
                   <span class="contact-channel-label">Instagram</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
                 </button>
@@ -1795,7 +1795,7 @@
               <input type="text" id="custHandle" class="form-input" placeholder="Nhập @username (VD: @tiemgiay.thuba)" oninput="handleSocialInput()" onblur="cleanSocialInputOnBlur()" required />
             </div>
             <div class="social-hint-box" id="socialHintBox">
-              <span id="socialHintText">Nhập chính xác <strong>@ID</strong> (không nhập tên hiển thị) để tiệm tìm đúng nick bạn nhé.</span>
+              <span id="socialHintText">Nhập <strong>@username</strong>, không dùng tên hiển thị.</span>
               <span class="social-warn-text" id="socialWarnText" style="display:none;"></span>
               <a href="https://www.facebook.com/me" target="_blank" rel="noopener noreferrer" class="fb-profile-helper" id="fbProfileHelper" style="display:none;">Mở trang cá nhân Facebook để sao chép link ↗</a>
             </div>
@@ -1823,7 +1823,7 @@
                 <input type="text" id="custBackupHandle" class="form-input" placeholder="Nhập @username (khuyến khích)" oninput="saveCustomerDraft()" onblur="cleanBackupSocialInputOnBlur()" />
               </div>
               <div class="zalo-backup-note">
-                Nếu Zalo bạn bật chặn tin nhắn từ người lạ, tiệm sẽ nhắn xác nhận đơn qua tài khoản dự phòng này nhé.
+                Nếu Zalo chặn tin nhắn từ người lạ, tiệm sẽ liên hệ qua tài khoản dự phòng.
               </div>
             </div>
           </div>
@@ -1849,7 +1849,7 @@
 
           <div id="checkoutErrorBox" style="display:none; background:#FBECE9; border:1px solid #ECCAC4; color:#B84A39; border-radius:10px; padding:9px 11px; font-size:12.5px; line-height:1.45;"></div>
 
-          <button type="submit" class="submit-order-btn" id="submitOrderBtn">Gửi đơn đặt hàng</button>
+          <button type="submit" class="submit-order-btn" id="submitOrderBtn">Đặt hàng</button>
         </form>
       </div>
     </div>
@@ -1859,17 +1859,17 @@
   <div class="drawer-backdrop" id="lookupOrderModal" onclick="if(event.target===this) closeLookupOrderModal()">
     <div class="drawer-panel" style="max-height:70vh;">
       <div class="drawer-header">
-        <span class="drawer-title">Kiểm tra tình trạng đơn hàng</span>
+        <span class="drawer-title">Tra cứu đơn hàng</span>
         <button type="button" class="close-btn" aria-label="Đóng tra cứu đơn" onclick="closeLookupOrderModal()">×</button>
       </div>
       <div class="drawer-body">
         <p style="font-size:13px; color:var(--text-muted);">
-          Nhập <strong>Số điện thoại đặt hàng</strong> hoặc <strong>Mã đơn hàng</strong> (VD: <code>DH261122...</code>) để xem trạng thái gói hàng và mã vận đơn:
+          Nhập <strong>số điện thoại</strong> hoặc <strong>mã đơn hàng</strong> (VD: <code>DH261122...</code>) để xem trạng thái đơn và mã vận đơn.
         </p>
         <form onsubmit="submitOrderLookup(event)" style="display:flex; flex-direction:column; gap:10px;">
           <input type="text" id="lookupQueryInput" aria-label="Số điện thoại hoặc mã đơn hàng" class="form-input" placeholder="VD: 0905xxxxxx hoặc DH261122..." required />
           <div id="lookupErrorBox" role="alert" style="display:none; color:#B84A39; font-size:12.5px;"></div>
-          <button type="submit" class="submit-order-btn" id="lookupSubmitBtn">Tra cứu đơn ngay</button>
+          <button type="submit" class="submit-order-btn" id="lookupSubmitBtn">Tra cứu đơn</button>
         </form>
       </div>
     </div>
@@ -2205,20 +2205,20 @@
           handleEl.value = "";
         }
         handleEl.placeholder = "Nhập @username (VD: @tiemgiay.thuba)";
-        hintEl.innerHTML = `Nhập chính xác <strong>@ID</strong> (không nhập tên hiển thị) để tiệm tìm đúng nick bạn nhé.`;
+        hintEl.innerHTML = `Nhập <strong>@username</strong>, không dùng tên hiển thị.`;
         validateSocialHandleWarning();
       } else if (plat === "Facebook") {
         if (!isInitialLoad && phoneVal && handleEl.value.trim() === phoneVal) {
           handleEl.value = "";
         }
         handleEl.placeholder = "Dán link Facebook";
-        hintEl.innerHTML = `Bạn dán <strong>link trang cá nhân</strong> ở đây.`;
+        hintEl.innerHTML = `Dán <strong>link trang cá nhân Facebook</strong>.`;
         if (fbHelperEl) fbHelperEl.style.display = "inline-flex";
         validateSocialHandleWarning();
       } else if (plat === "Zalo") {
         handleEl.placeholder = "Số điện thoại Zalo (SĐT đã nhập)";
         boxEl.classList.add("ok");
-        hintEl.innerHTML = `✓ Hệ thống tự dùng <strong>SĐT nhận hàng</strong> để tìm Zalo.`;
+        hintEl.innerHTML = `✓ Dùng <strong>số điện thoại nhận hàng</strong> để tìm Zalo.`;
         if (!isInitialLoad) {
           if (!zaloManualEdited) {
             handleEl.value = phoneVal;
@@ -2777,7 +2777,7 @@
         button.disabled = liked || pending;
         button.dataset.pending = pending ? "true" : "false";
         button.setAttribute("aria-pressed", String(liked));
-        button.setAttribute("aria-label", `${liked ? "Bạn đã thích" : "Thích feedback"}; ${count} lượt thích`);
+        button.setAttribute("aria-label", `${liked ? "Bạn đã thích" : "Thích đánh giá"}; ${count} lượt thích`);
         if (pending) button.setAttribute("aria-busy", "true"); else button.removeAttribute("aria-busy");
         if (countEl) countEl.textContent = String(count);
       };
@@ -2808,7 +2808,7 @@
       const list = document.getElementById("feedbackList");
       if (!list) return;
       if (feedbackLoadFailed) {
-        list.innerHTML = `<div role="status" style="text-align:center;padding:24px 8px;color:var(--text-muted);font-size:13px;">Chưa tải được feedback. Hãy kiểm tra kết nối hoặc thử tải lại.</div><button type="button" class="btn-add-mini" onclick="refreshCatalog(document.getElementById('catalogRefreshBtn'))">Thử tải lại</button>`;
+        list.innerHTML = `<div role="status" style="text-align:center;padding:24px 8px;color:var(--text-muted);font-size:13px;">Chưa tải được đánh giá. Hãy kiểm tra kết nối hoặc thử lại.</div><button type="button" class="btn-add-mini" onclick="refreshCatalog(document.getElementById('catalogRefreshBtn'))">Thử tải lại</button>`;
         return;
       }
       const items = Array.isArray(publishedFeedbacks) ? publishedFeedbacks.filter(item => item && item.status === "published") : [];
@@ -2822,7 +2822,7 @@
           const imageUrls = getFeedbackImageUrls(item);
           const galleryId = `feedbackGallery${itemIndex}`;
           const gallery = imageUrls.length ? `<div class="feedback-gallery">
-            <div class="feedback-gallery-track" id="${galleryId}" aria-label="Ảnh feedback của ${escapeHtml(publicCustomer)}" onscroll="updateFeedbackGalleryCounter('${galleryId}')">
+            <div class="feedback-gallery-track" id="${galleryId}" aria-label="Ảnh đánh giá của ${escapeHtml(publicCustomer)}" onscroll="updateFeedbackGalleryCounter('${galleryId}')">
               ${imageUrls.map((url, imageIndex) => `<div class="feedback-gallery-slide"><img src="${escapeHtml(url)}" alt="Ảnh ${imageIndex + 1} của ${escapeHtml(publicCustomer)}" loading="lazy" onerror="this.style.opacity='.25'" /></div>`).join("")}
             </div>
             ${imageUrls.length > 1 ? `<button type="button" class="feedback-gallery-arrow feedback-gallery-prev" aria-label="Ảnh trước" onclick="scrollFeedbackGallery('${galleryId}',-1)">‹</button><button type="button" class="feedback-gallery-arrow feedback-gallery-next" aria-label="Ảnh tiếp theo" onclick="scrollFeedbackGallery('${galleryId}',1)">›</button><span class="feedback-gallery-count" id="${galleryId}Counter">1 / ${imageUrls.length}</span>` : ""}
@@ -2845,7 +2845,7 @@
           const productLinks = productRows ? `<details class="feedback-purchases"><summary class="feedback-purchases-summary"><span class="feedback-purchases-title"><svg class="feedback-purchases-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"></path><path d="m4.3 7.7 7.7 4.5 7.7-4.5M12 12.2V21"></path></svg>Đã mua ${productCount} mặt hàng</span><svg class="feedback-purchases-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary><div class="feedback-product-list">${productRows}</div></details>` : "";
           const liked = Boolean(item.likedByMe) || getLikedFeedbackIds().has(String(item.id || ""));
           const likeCount = Math.max(0, Number(item.likes || 0));
-          const likeButton = `<button type="button" class="feedback-like-btn ${liked ? "liked" : ""}" ${liked ? "disabled" : ""} aria-label="${liked ? "Bạn đã thích" : "Thích feedback"}; ${likeCount} lượt thích" aria-pressed="${liked}" onclick="likeFeedback('${escapeAttrJs(item.id || "")}', this)"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"></path></svg><span class="feedback-like-count">${likeCount}</span></button>`;
+          const likeButton = `<button type="button" class="feedback-like-btn ${liked ? "liked" : ""}" ${liked ? "disabled" : ""} aria-label="${liked ? "Bạn đã thích" : "Thích đánh giá"}; ${likeCount} lượt thích" aria-pressed="${liked}" onclick="likeFeedback('${escapeAttrJs(item.id || "")}', this)"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"></path></svg><span class="feedback-like-count">${likeCount}</span></button>`;
           return `<article class="feedback-card">${gallery}<div class="feedback-card-quote">“${escapeHtml(item.content || "") }”</div><div class="feedback-card-meta"><strong>${escapeHtml(publicCustomer)}</strong>${date}${verified}</div>${likeButton}${productLinks}</article>`;
         }).join("");
     }
@@ -4232,7 +4232,7 @@
         showToast("Không thể kết nối máy chủ. Bạn thử lại nhé!");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Gửi đơn đặt hàng";
+        btn.textContent = "Đặt hàng";
       }
     }
 
@@ -4575,7 +4575,7 @@
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = "Tra cứu đơn ngay";
+          btn.textContent = "Tra cứu đơn";
         }
       }
     }
