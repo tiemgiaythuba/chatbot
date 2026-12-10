@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <meta name="description" content="Tiệm giấy Thứ Ba" />
   <meta name="theme-color" content="#5C4033" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tiệm giấy Thứ Ba" />
   <title>Tiệm giấy Thứ Ba — Giấy tái chế thủ công</title>
   <link rel="icon" type="image/png" href="logo.png" />
-  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest-store.webmanifest" />
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="dns-prefetch" href="https://lh3.googleusercontent.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -741,10 +746,15 @@
       flex-direction: column;
       gap: 8px;
       width: 66px;
+      max-height: 360px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
       flex-shrink: 0;
     }
 
-    .prod-thumb-btn { padding:0; border:0; border-radius:10px; background:transparent; cursor:pointer; }
+    .prod-thumb-btn { flex:0 0 auto; padding:0; border:0; border-radius:10px; background:transparent; cursor:pointer; }
     .prod-main-image-btn { display:block; width:100%; padding:0; border:0; border-radius:var(--radius-md); background:transparent; cursor:zoom-in; }
     .prod-thumb {
       width: 66px;
@@ -1460,7 +1470,7 @@
     @media (min-width: 900px) {
       .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .prod-gallery { flex-direction: column; }
-      .prod-thumbs { order: 2; width: 100%; flex-direction: row; }
+      .prod-thumbs { order: 2; width: 100%; max-height:none; flex-direction: row; overflow-x:auto; overflow-y:hidden; }
       .prod-thumb { width: 54px; height: 54px; }
     }
 
@@ -1468,6 +1478,8 @@
       .app-shell { max-width: 560px; }
       .catalog-wrap { padding: 16px 16px 84px; }
       .product-grid { grid-template-columns: 1fr; gap: 12px; }
+      .prod-thumbs { width:64px; }
+      .prod-thumb { width:54px; height:54px; }
       .mode-tabs { padding: 0; gap: 0; }
       .header { padding: 12px 14px; }
     }
@@ -3433,9 +3445,10 @@
             : "Đặt làm mới • Giao sau 2–3 tuần";
         }
 
-        const imgs = Array.isArray(p.imageUrls) && p.imageUrls.length
+        const imgs = (Array.isArray(p.imageUrls) && p.imageUrls.length
           ? p.imageUrls
-          : (p.imageUrl ? String(p.imageUrl).split(/[\n,]+/).map(u => u.trim()).filter(Boolean).slice(0, 3) : []);
+          : (p.imageUrl ? String(p.imageUrl).split(/[\n,]+/).map(u => u.trim()).filter(Boolean) : []))
+          .map(url => String(url || "").trim()).filter(Boolean).slice(0, 10);
 
         const safeId = escapeAttrJs(p.id);
         const loadingAttr = cardIdx < 2 ? 'fetchpriority="high"' : 'loading="lazy"';
