@@ -3420,7 +3420,11 @@
         const hasUnit = Number(p.unitPrice) > 0;
         const curStock = Math.max(0, Number(p.stock || 0));
         const reservedInCart = getProductReservedReadyUnits(p.id);
-        const readyStock = Math.max(0, curStock - reservedInCart);
+        const lotReady = !isItem ? getAvailablePaperLotReady_(p, reservedInCart) : null;
+        const hasLotStock = Boolean(lotReady && Number(p.oldLotStock || 0) + Number(p.newLotStock || 0) > 0);
+        const readyStock = !isItem && hasLotStock
+          ? Math.max(lotReady.old, lotReady.new)
+          : Math.max(0, curStock - reservedInCart);
         const unsizedCount = Math.max(0, Number(p.unsizedStock || 0));
         const packsAvail = hasPack ? Math.floor(readyStock / p.packSize) : 0;
         const isOutOfReadyStock = readyStock <= 0;
@@ -3602,62 +3606,98 @@
     // 2. GIỎ HÀNG, TÁCH KHO SẴN / ĐẶT LÀM 2–3 TUẦN & TÍNH SHIP / KHUYẾN MÃI
     // -------------------------------------------------------------------------
     function getProductReservedReadyUnits(prodId, excludeKey = "") {
-      const p = products.find(prod => prod.id === prodId);
-      const maxReady = p ? Math.max(0, Number(p.stock || 0)) : Infinity;
-      const rawUsed = cart.reduce((sum, item) => {
+      const allocation = computeCartItemsAllocation();
+      return allocation.reduce((sum, item) => {
         if (item.key === excludeKey) return sum;
-        if (item.buyMode === "mix" && Array.isArray(item.mixBreakdown)) {
-          const part = item.mixBreakdown.find(b => b.id === prodId);
-          return sum + (part ? Number(part.units || 0) * item.qty : 0);
-        }
-        if (item.id === prodId) {
-          return sum + Number(item.baseUnitsPerQty || 1) * item.qty;
-        }
-        return sum;
+        return sum + Number(item._readyByProduct?.[prodId] || 0);
       }, 0);
-      return Math.min(maxReady, rawUsed);
     }
 
-    // Phân bổ chính xác deductedReadyUnits và preorderUnits cho từng dòng giỏ hàng (chống âm kho)
+    function getAvailablePaperLotCapacity_(product, reservedUnits = 0) {
+      const oldReady = Math.max(0, Number(product?.oldLotStock || 0));
+      const newReady = Math.max(0, Number(product?.newLotStock || 0));
+      const oldUnsized = Math.max(0, Number(product?.oldUnsizedLotStock || 0));
+      const newUnsized = Math.max(0, Number(product?.newUnsizedLotStock || 0));
+      const reserved = Math.max(0, Number(reservedUnits || 0));
+      if (oldReady + newReady <= 0) return { old: Math.max(0, Number(product?.stock || 0) - reserved), new: 0 };
+      const oldHeld = Math.min(reserved, oldReady);
+      return {
+        old: Math.max(0, oldReady - oldHeld) + oldUnsized,
+        new: Math.max(0, newReady - Math.max(0, reserved - oldReady)) + newUnsized
+      };
+    }
+
+    function getAvailablePaperLotReady_(product, reservedUnits = 0) {
+      const oldTotal = Math.max(0, Number(product?.oldLotStock || 0));
+      const newTotal = Math.max(0, Number(product?.newLotStock || 0));
+      const reserved = Math.max(0, Number(reservedUnits || 0));
+      if (oldTotal + newTotal <= 0) return { old: Math.max(0, Number(product?.stock || 0) - reserved), new: 0 };
+      return {
+        old: Math.max(0, oldTotal - Math.min(reserved, oldTotal)),
+        new: Math.max(0, newTotal - Math.max(0, reserved - oldTotal))
+      };
+    }
+
+    // Phân bổ giống backend: một dòng phải nằm trọn trong một mẻ.
+    // Tồn chờ gia keo của chính mẻ đó được tính vào sức chứa; chỉ phần sẵn bán mới là giao ngay.
     function computeCartItemsAllocation() {
-      const remainingReadyByProd = {};
+      const remaining = {};
       products.forEach(p => {
-        remainingReadyByProd[p.id] = Math.max(0, Number(p.stock || 0));
+        const tracked = p.productType !== "item" && (Number(p.oldLotStock || 0) + Number(p.newLotStock || 0) > 0);
+        remaining[p.id] = {
+          aggregate: Math.max(0, Number(p.stock || 0)),
+          tracked,
+          old: { ready: Math.max(0, Number(p.oldLotStock || 0)), unsized: Math.max(0, Number(p.oldUnsizedLotStock || 0)) },
+          new: { ready: Math.max(0, Number(p.newLotStock || 0)), unsized: Math.max(0, Number(p.newUnsizedLotStock || 0)) }
+        };
       });
 
       return cart.map(item => {
         const baseUnits = Number(item.qty || 1) * Number(item.baseUnitsPerQty || 1);
+        const readyByProduct = {};
+        let totalReady = 0;
+        let totalPreorder = 0;
+        const reserveFromProduct = (prodId, needed) => {
+          const state = remaining[prodId];
+          if (!state) return { ready: 0, preorder: needed };
+          if (!state.tracked) {
+            const ready = Math.min(state.aggregate, needed);
+            state.aggregate -= ready;
+            return { ready, preorder: needed - ready };
+          }
+          const selected = (state.old.ready + state.old.unsized >= needed) ? state.old
+            : ((state.new.ready + state.new.unsized >= needed) ? state.new : null);
+          if (!selected) return { ready: 0, preorder: needed };
+          const ready = Math.min(selected.ready, needed);
+          selected.ready -= ready;
+          selected.unsized -= Math.max(0, needed - ready);
+          state.aggregate = Math.max(0, state.aggregate - ready);
+          return { ready, preorder: needed - ready };
+        };
+
         if (item.buyMode === "mix" && Array.isArray(item.mixBreakdown)) {
           item.mixBreakdown.forEach(part => {
-            if (remainingReadyByProd[part.id] !== undefined) {
-              remainingReadyByProd[part.id] = Math.max(0, remainingReadyByProd[part.id] - Number(part.units || 0) * Number(item.qty || 1));
-            }
+            const needed = Number(part.units || 0) * Number(item.qty || 1);
+            const result = reserveFromProduct(part.id, needed);
+            readyByProduct[part.id] = (readyByProduct[part.id] || 0) + result.ready;
+            totalReady += result.ready;
+            totalPreorder += result.preorder;
           });
-          return {
-            ...item,
-            baseUnits,
-            deductedReadyUnits: baseUnits,
-            preorderUnits: 0,
-            isPreorder: false,
-            baseUnitName: "tờ"
-          };
-        }
-
-        const p = products.find(prod => prod.id === item.id);
-        const availReady = p ? (remainingReadyByProd[p.id] ?? Math.max(0, Number(p.stock || 0))) : 0;
-        const deductedReadyUnits = Math.min(availReady, baseUnits);
-        const preorderUnits = Math.max(0, baseUnits - deductedReadyUnits);
-        if (p && remainingReadyByProd[p.id] !== undefined) {
-          remainingReadyByProd[p.id] = Math.max(0, availReady - deductedReadyUnits);
+        } else {
+          const result = reserveFromProduct(item.id, baseUnits);
+          readyByProduct[item.id] = result.ready;
+          totalReady = result.ready;
+          totalPreorder = result.preorder;
         }
 
         return {
           ...item,
           baseUnits,
-          deductedReadyUnits,
-          preorderUnits,
-          isPreorder: preorderUnits > 0,
-          baseUnitName: p ? p.baseUnit : item.unitLabel
+          deductedReadyUnits: totalReady,
+          preorderUnits: totalPreorder,
+          isPreorder: totalPreorder > 0,
+          baseUnitName: (products.find(prod => prod.id === item.id)?.baseUnit) || item.unitLabel,
+          _readyByProduct: readyByProduct
         };
       });
     }
@@ -3666,6 +3706,7 @@
       const p = products.find(item => item.id === prodId);
       if (!p) return;
 
+      const isItem = p.productType === "item";
       const isPack = buyMode === "pack" && Number(p.packPrice) > 0 && Number(p.packSize) > 1;
       const mode = isPack ? "pack" : "unit";
       const baseUnitsPerQty = mode === "pack" ? Number(p.packSize) : 1;
@@ -3679,8 +3720,19 @@
       const totalNeededUnits = otherReservedUnits + (currentQty + qtyToAdd) * baseUnitsPerQty;
       const curStock = Math.max(0, Number(p.stock || 0));
       const availableBeforeAdd = Math.max(0, curStock - otherReservedUnits - currentQty * baseUnitsPerQty);
-      const addedReadyUnits = Math.min(availableBeforeAdd, qtyToAdd * baseUnitsPerQty);
-      const addedPreorderUnits = Math.max(0, qtyToAdd * baseUnitsPerQty - addedReadyUnits);
+      const lotCaps = !isItem ? getAvailablePaperLotCapacity_(p, otherReservedUnits) : null;
+      const hasTrackedLots = Boolean(lotCaps && Number(p.oldLotStock || 0) + Number(p.newLotStock || 0) > 0);
+      const wholeLineUnits = (currentQty + qtyToAdd) * baseUnitsPerQty;
+      const fitsOneLot = hasTrackedLots
+        ? (lotCaps.old >= wholeLineUnits || lotCaps.new >= wholeLineUnits)
+        : totalNeededUnits <= curStock;
+      const addedReadyUnits = hasTrackedLots
+        ? (fitsOneLot ? qtyToAdd * baseUnitsPerQty : 0)
+        : Math.min(availableBeforeAdd, qtyToAdd * baseUnitsPerQty);
+      const addedPreorderUnits = hasTrackedLots && !fitsOneLot
+        ? wholeLineUnits
+        : Math.max(0, qtyToAdd * baseUnitsPerQty - addedReadyUnits);
+      const hasLotShortage = hasTrackedLots && !fitsOneLot;
 
       if (existing) {
         existing.qty += qtyToAdd;
@@ -3701,7 +3753,7 @@
       saveCartToStorage();
       updateCartBadge();
 
-      if (totalNeededUnits > curStock) {
+      if (totalNeededUnits > curStock || hasLotShortage) {
         if (addedReadyUnits > 0 && addedPreorderUnits > 0) {
           showToast(`Đã thêm ${qtyToAdd} ${unitLabel} ${p.name} (${addedReadyUnits} ${p.baseUnit} giao ngay, ${addedPreorderUnits} ${p.baseUnit} đặt làm 2–3 tuần)`);
         } else if (addedReadyUnits > 0) {
@@ -3728,7 +3780,10 @@
           const part = item.mixBreakdown[i];
           const p = products.find(prod => prod.id === part.id);
           const otherReserved = getProductReservedReadyUnits(part.id, itemKey);
-          if (!p || otherReserved + nextQty * Number(part.units) > p.stock) {
+          const caps = p && p.productType !== "item" ? getAvailablePaperLotCapacity_(p, otherReserved) : null;
+          const needed = nextQty * Number(part.units);
+          const fits = caps ? (caps.old >= needed || caps.new >= needed) : (otherReserved + needed <= Number(p?.stock || 0));
+          if (!p || !fits) {
             showToast(`Kho không đủ giấy ${part.name} để tăng thêm gói Mix`);
             return;
           }
