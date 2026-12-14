@@ -2530,7 +2530,7 @@
           let maxPacks = Infinity;
           item.mixBreakdown.forEach(part => {
             const p = products.find(prod => prod.id === part.id);
-            if (!p || p.stock <= 0 || Number(part.units || 0) <= 0) {
+            if (!p || !isMixEligibleA5Product(p) || p.stock <= 0 || Number(part.units || 0) <= 0) {
               maxPacks = 0;
             } else {
               maxPacks = Math.min(maxPacks, Math.floor(p.stock / Number(part.units)));
@@ -3169,20 +3169,15 @@
     // -------------------------------------------------------------------------
     // GÓI MIX TÙY CHỌN 10 TỜ GIẤY A5 (65.000đ — CHỈ CHỌN GIẤY A5 CÒN SẴN)
     // -------------------------------------------------------------------------
+    function isMixEligibleA5Product(p) {
+      const mixOff = p && (p.mixEligible === false || ["false", "0", "no", "off"].includes(String(p.mixEligible).trim().toLowerCase()));
+      if (!p || mixOff || p.visible === false || p.productType === "item") return false;
+      const searchable = normalizeSearchText([p.category, p.productType, p.name, p.size, p.specs].join(" "));
+      return /giay|paper/.test(searchable) && /(^|[^a-z0-9])a5([^a-z0-9]|$)/.test(searchable) && !/bao thu|phong bi|envelope/.test(searchable);
+    }
+
     function getMixableA5Products() {
-      return products.filter(p => p && p.visible !== false).filter(p => {
-        const searchable = normalizeSearchText([
-          p.category,
-          p.productType,
-          p.name,
-          p.size,
-          p.specs
-        ].join(" "));
-        const isEnvelope = /bao thu|phong bi|envelope/.test(searchable);
-        const isPaper = !isEnvelope && /giay|paper/.test(searchable);
-        const isA5 = /\ba5\b/.test(searchable);
-        return isPaper && isA5 && Number(p.stock || 0) > 0;
-      });
+      return products.filter(p => isMixEligibleA5Product(p) && Number(p.stock || 0) > 0);
     }
 
     function getCatalogQtyKey(prodId, buyMode) {
@@ -3213,12 +3208,18 @@
 
       const showInTab = activeCategory === "Tất cả" || activeCategory.toLowerCase().includes("a5");
       const a5List = getMixableA5Products();
+      const eligibleIds = new Set(a5List.map(p => String(p.id)));
+      let removedDraftItem = false;
+      Object.keys(mixDraft).forEach(id => {
+        if (!eligibleIds.has(String(id))) { delete mixDraft[id]; removedDraftItem = true; }
+      });
+      if (removedDraftItem) saveCartToStorage();
       if (!showInTab || a5List.length < 2) {
         box.innerHTML = "";
         return;
       }
 
-      const totalPicked = Object.values(mixDraft).reduce((s, v) => s + Number(v || 0), 0);
+      const totalPicked = a5List.reduce((sum, p) => sum + Number(mixDraft[p.id] || 0), 0);
       const remain = MIX_PACK_SIZE - totalPicked;
 
       const rowsHtml = a5List.map(p => {
@@ -3271,10 +3272,10 @@
 
     function changeMixQty(prodId, delta) {
       const p = products.find(item => item.id === prodId);
-      if (!p) return;
+      if (!p || !isMixEligibleA5Product(p) || Number(p.stock || 0) <= 0) return;
 
       const cur = Number(mixDraft[prodId] || 0);
-      const totalPicked = Object.values(mixDraft).reduce((s, v) => s + Number(v || 0), 0);
+      const totalPicked = getMixableA5Products().reduce((sum, product) => sum + Number(mixDraft[product.id] || 0), 0);
 
       if (delta > 0) {
         if (totalPicked >= MIX_PACK_SIZE) {
@@ -3779,6 +3780,10 @@
         for (let i = 0; i < item.mixBreakdown.length; i++) {
           const part = item.mixBreakdown[i];
           const p = products.find(prod => prod.id === part.id);
+          if (!p || !isMixEligibleA5Product(p)) {
+            showToast(`Mẫu ${part.name} không còn được phép đưa vào gói Mix`);
+            return;
+          }
           const otherReserved = getProductReservedReadyUnits(part.id, itemKey);
           const caps = p && p.productType !== "item" ? getAvailablePaperLotCapacity_(p, otherReserved) : null;
           const needed = nextQty * Number(part.units);
@@ -4520,7 +4525,7 @@
         if (it.buyMode === "mix" && Array.isArray(it.mixBreakdown) && it.mixBreakdown.length) {
           const canMake = it.mixBreakdown.every(part => {
             const p = products.find(prod => prod.id === part.id);
-            if (!p) return false;
+            if (!p || !isMixEligibleA5Product(p)) return false;
             const freeUnits = Math.max(0, Number(p.stock || 0) - getProductReservedReadyUnits(p.id));
             return freeUnits >= Number(part.units || 0) * wantedQty;
           });
@@ -4977,4 +4982,3 @@
   </script>
 </body>
 </html>
-
