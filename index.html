@@ -1941,6 +1941,22 @@
     }
 
     let products = [];
+    const PRODUCT_CATALOG_CACHE_KEY = "tiemgiay_public_catalog_cache_v1";
+    const PRODUCT_CATALOG_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+    function hydrateCatalogFromCache() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(PRODUCT_CATALOG_CACHE_KEY) || "null");
+        if (!cached || !Array.isArray(cached.products) || Date.now() - Number(cached.savedAt || 0) > PRODUCT_CATALOG_CACHE_MAX_AGE_MS) return false;
+        products = cached.products;
+        renderCategories();
+        renderMixPackBuilder();
+        renderProducts();
+        return true;
+      } catch (e) { return false; }
+    }
+    function saveCatalogToCache(items) {
+      try { localStorage.setItem(PRODUCT_CATALOG_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), products: items })); } catch (e) {}
+    }
     let publishedFeedbacks = [];
     let cart = [];
     let chatHistory = [];
@@ -2980,6 +2996,7 @@
         if (!res.ok) throw new Error(`Máy chủ phản hồi HTTP ${res.status}`);
         if (data.ok && Array.isArray(data.products)) {
           products = data.products;
+          saveCatalogToCache(products);
           feedbackLoadFailed = false;
           publishedFeedbacks = Array.isArray(data.feedbacks)
             ? data.feedbacks
@@ -4974,6 +4991,8 @@
         trapBuyerGuideFocus(event);
       });
       updateCatalogSortUi();
+      // Hiển thị bản catalog gần đây ngay lập tức; loadProducts() chạy nền để xác thực/cập nhật.
+      hydrateCatalogFromCache();
       loadProducts();
       let guideSeen = false;
       try { guideSeen = localStorage.getItem(BUYER_GUIDE_SEEN_KEY) === "1"; } catch (e) {}
