@@ -1491,6 +1491,17 @@
       .cart-trigger { padding: 7px 11px; font-size: 12.5px; }
     }
 
+    @media (max-width: 380px) {
+      .header { padding:9px 8px; gap:4px; }
+      .brand { gap:6px; min-width:0; flex:1; }
+      .brand-logo { width:30px; height:30px; }
+      .brand-title { font-size:12px; }
+      .brand-sub { display:none; }
+      .header-actions { gap:2px; }
+      .header-actions .header-icon-btn { width:36px; height:36px; }
+      .header-actions .header-icon-btn svg { width:18px; height:18px; }
+    }
+
     @keyframes bounce {
       0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
       40% { transform: scale(1); opacity: 1; }
