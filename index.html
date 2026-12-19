@@ -3558,6 +3558,13 @@
       if (stockOnly) list = list.filter(p => Math.max(0, Number(p.stock || 0) - getProductReservedReadyUnits(p.id)) > 0);
       if (productSort === "newest") list = [...list].reverse();
       if (productSort === "priceAsc") list = [...list].sort((a, b) => getProductDisplayPrice(a) - getProductDisplayPrice(b));
+      // Giữ cùng nhóm với Admin: giấy trước, dụng cụ & bộ kit sau; lựa chọn sắp xếp chỉ áp dụng trong từng nhóm.
+      list = list.map((product, index) => ({ product, index }))
+        .sort((a, b) => {
+          const groupOrder = (a.product.productType === "item" ? 1 : 0) - (b.product.productType === "item" ? 1 : 0);
+          return groupOrder || a.index - b.index;
+        })
+        .map(entry => entry.product);
       renderProductFilterSummary();
 
       const grid = document.getElementById("productGrid");
