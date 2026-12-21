@@ -2543,10 +2543,12 @@
           let maxPacks = Infinity;
           item.mixBreakdown.forEach(part => {
             const p = products.find(prod => prod.id === part.id);
-            if (!p || !isMixEligibleA5Product(p) || p.stock <= 0 || Number(part.units || 0) <= 0) {
+            const lotCaps = p ? getAvailablePaperLotCapacity_(p, getProductReservedReadyUnits(p.id)) : [];
+            const maxLotCapacity = lotCaps.length ? Math.max(...lotCaps.map(lot => lot.capacity), 0) : Number(p?.stock || 0);
+            if (!p || !isMixEligibleA5Product(p) || maxLotCapacity <= 0 || Number(part.units || 0) <= 0) {
               maxPacks = 0;
             } else {
-              maxPacks = Math.min(maxPacks, Math.floor(p.stock / Number(part.units)));
+              maxPacks = Math.min(maxPacks, Math.floor(maxLotCapacity / Number(part.units)));
             }
           });
           if (maxPacks <= 0) {
@@ -3249,7 +3251,7 @@
           <div class="mix-row">
             <div style="flex:1; min-width:0;">
               <div style="font-size:13px; font-weight:600; color:var(--text-main);">${escapeHtml(p.name)}</div>
-              <div style="font-size:11.5px; color:var(--text-muted);">Còn sẵn: ${p.stock} ${escapeHtml(p.baseUnit)}</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">Còn sẵn trong một mẻ: ${(() => { const caps = getAvailablePaperLotCapacity_(p, getProductReservedReadyUnits(p.id)); return caps.length ? Math.max(...caps.map(lot => lot.ready), 0) : Number(p.stock || 0); })()} ${escapeHtml(p.baseUnit)}</div>
             </div>
             <div class="mix-stepper">
               <button type="button" class="mix-step-btn" aria-label="Giảm số tờ ${escapeHtml(p.name)}" onclick="changeMixQty('${safeId}', -1)">−</button>
@@ -3303,9 +3305,12 @@
           return;
         }
         const reservedUnits = getProductReservedReadyUnits(p.id);
-        const freeUnits = Math.max(0, Number(p.stock || 0) - reservedUnits);
+        const lotCaps = getAvailablePaperLotCapacity_(p, reservedUnits);
+        const freeUnits = lotCaps.length
+          ? Math.max(...lotCaps.map(lot => lot.capacity), 0)
+          : Math.max(0, Number(p.stock || 0) - reservedUnits);
         if (cur + 1 > freeUnits) {
-          showToast(`Mẫu ${p.name} chỉ còn sẵn ${freeUnits} ${p.baseUnit} ngoài giỏ hàng`);
+          showToast(`Mẫu ${p.name} chỉ còn sức chứa ${freeUnits} ${p.baseUnit} trong một mẻ ngoài giỏ hàng`);
           return;
         }
         mixDraft[prodId] = cur + 1;
@@ -3324,7 +3329,11 @@
       const availMap = {};
       let totalAvail = 0;
       a5List.forEach(p => {
-        const freeUnits = Math.max(0, Number(p.stock || 0) - getProductReservedReadyUnits(p.id));
+        const reservedUnits = getProductReservedReadyUnits(p.id);
+        const lotCaps = getAvailablePaperLotCapacity_(p, reservedUnits);
+        const freeUnits = lotCaps.length
+          ? Math.max(...lotCaps.map(lot => lot.capacity), 0)
+          : Math.max(0, Number(p.stock || 0) - reservedUnits);
         availMap[p.id] = freeUnits;
         totalAvail += freeUnits;
       });
@@ -3383,9 +3392,12 @@
           return;
         }
         const reservedUnits = getProductReservedReadyUnits(part.id);
-        const freeUnits = Math.max(0, Number(product.stock || 0) - reservedUnits);
+        const lotCaps = getAvailablePaperLotCapacity_(product, reservedUnits);
+        const freeUnits = lotCaps.length
+          ? Math.max(...lotCaps.map(lot => lot.capacity), 0)
+          : Math.max(0, Number(product.stock || 0) - reservedUnits);
         if (part.units > freeUnits) {
-          showToast(`Mẫu ${product.name} chỉ còn sẵn ${freeUnits} tờ ngoài giỏ hàng; vui lòng chỉnh lại gói Mix`);
+          showToast(`Mẫu ${product.name} chỉ còn sức chứa ${freeUnits} tờ trong một mẻ ngoài giỏ hàng; vui lòng chỉnh lại gói Mix`);
           return;
         }
       }
@@ -3441,12 +3453,15 @@
         const hasUnit = Number(p.unitPrice) > 0;
         const curStock = Math.max(0, Number(p.stock || 0));
         const reservedInCart = getProductReservedReadyUnits(p.id);
-        const lotReady = !isItem ? getAvailablePaperLotReady_(p, reservedInCart) : null;
-        const hasLotStock = Boolean(lotReady && Number(p.oldLotStock || 0) + Number(p.newLotStock || 0) > 0);
-        const readyStock = !isItem && hasLotStock
-          ? Math.max(lotReady.old, lotReady.new)
+        const lotStates = !isItem ? getAvailablePaperLotStates_(p, reservedInCart) : [];
+        const hasLotStock = !isItem && lotStates.length > 0;
+        // Chỉ hiển thị sức chứa của mẻ lớn nhất, không cộng dồn nhiều mẻ.
+        const readyStock = hasLotStock
+          ? Math.max(...lotStates.map(lot => lot.ready), 0)
           : Math.max(0, curStock - reservedInCart);
-        const unsizedCount = Math.max(0, Number(p.unsizedStock || 0));
+        const unsizedCount = hasLotStock
+          ? Math.max(...lotStates.map(lot => lot.unsized), 0)
+          : Math.max(0, Number(p.unsizedStock || 0));
         const packsAvail = hasPack ? Math.floor(readyStock / p.packSize) : 0;
         const isOutOfReadyStock = readyStock <= 0;
 
@@ -3635,29 +3650,26 @@
       }, 0);
     }
 
-    function getAvailablePaperLotCapacity_(product, reservedUnits = 0) {
-      const oldReady = Math.max(0, Number(product?.oldLotStock || 0));
-      const newReady = Math.max(0, Number(product?.newLotStock || 0));
-      const oldUnsized = Math.max(0, Number(product?.oldUnsizedLotStock || 0));
-      const newUnsized = Math.max(0, Number(product?.newUnsizedLotStock || 0));
-      const reserved = Math.max(0, Number(reservedUnits || 0));
-      if (oldReady + newReady <= 0) return { old: Math.max(0, Number(product?.stock || 0) - reserved), new: 0 };
-      const oldHeld = Math.min(reserved, oldReady);
-      return {
-        old: Math.max(0, oldReady - oldHeld) + oldUnsized,
-        new: Math.max(0, newReady - Math.max(0, reserved - oldReady)) + newUnsized
-      };
+    function getAvailablePaperLotStates_(product, reservedUnits = 0) {
+      const rawLots = Array.isArray(product?.lots) ? product.lots : [];
+      const lots = rawLots.length ? rawLots : [
+        { lotId: "old", readyStock: product?.oldLotStock, unsizedStock: product?.oldUnsizedLotStock },
+        { lotId: "new", readyStock: product?.newLotStock, unsizedStock: product?.newUnsizedLotStock }
+      ];
+      const hasAnyLot = lots.some(lot => Number(lot?.readyStock || 0) > 0 || Number(lot?.unsizedStock || 0) > 0 || Number(lot?.availableReady || 0) > 0 || Number(lot?.availableUnsized || 0) > 0);
+      if (!hasAnyLot) return [];
+      let heldReady = Math.max(0, Number(reservedUnits || 0));
+      return lots.map(lot => {
+        const rawReady = Math.max(0, Number(lot?.availableReady !== undefined ? lot.availableReady : lot?.readyStock || 0));
+        const rawUnsized = Math.max(0, Number(lot?.availableUnsized !== undefined ? lot.availableUnsized : lot?.unsizedStock || 0));
+        const fromLot = Math.min(rawReady, heldReady);
+        heldReady -= fromLot;
+        return { lotId: String(lot?.lotId || ""), ready: rawReady - fromLot, unsized: rawUnsized, capacity: rawReady - fromLot + rawUnsized };
+      });
     }
 
-    function getAvailablePaperLotReady_(product, reservedUnits = 0) {
-      const oldTotal = Math.max(0, Number(product?.oldLotStock || 0));
-      const newTotal = Math.max(0, Number(product?.newLotStock || 0));
-      const reserved = Math.max(0, Number(reservedUnits || 0));
-      if (oldTotal + newTotal <= 0) return { old: Math.max(0, Number(product?.stock || 0) - reserved), new: 0 };
-      return {
-        old: Math.max(0, oldTotal - Math.min(reserved, oldTotal)),
-        new: Math.max(0, newTotal - Math.max(0, reserved - oldTotal))
-      };
+    function getAvailablePaperLotCapacity_(product, reservedUnits = 0) {
+      return getAvailablePaperLotStates_(product, reservedUnits);
     }
 
     // Phân bổ giống backend: một dòng phải nằm trọn trong một mẻ.
@@ -3665,12 +3677,12 @@
     function computeCartItemsAllocation() {
       const remaining = {};
       products.forEach(p => {
-        const tracked = p.productType !== "item" && (Number(p.oldLotStock || 0) + Number(p.newLotStock || 0) > 0);
+        const lots = getAvailablePaperLotStates_(p);
+        const tracked = p.productType !== "item" && lots.length > 0;
         remaining[p.id] = {
           aggregate: Math.max(0, Number(p.stock || 0)),
           tracked,
-          old: { ready: Math.max(0, Number(p.oldLotStock || 0)), unsized: Math.max(0, Number(p.oldUnsizedLotStock || 0)) },
-          new: { ready: Math.max(0, Number(p.newLotStock || 0)), unsized: Math.max(0, Number(p.newUnsizedLotStock || 0)) }
+          lots: getAvailablePaperLotStates_(p),
         };
       });
 
@@ -3687,12 +3699,12 @@
             state.aggregate -= ready;
             return { ready, preorder: needed - ready };
           }
-          const selected = (state.old.ready + state.old.unsized >= needed) ? state.old
-            : ((state.new.ready + state.new.unsized >= needed) ? state.new : null);
+          const selected = state.lots.find(lot => lot && lot.capacity >= needed) || null;
           if (!selected) return { ready: 0, preorder: needed };
           const ready = Math.min(selected.ready, needed);
           selected.ready -= ready;
           selected.unsized -= Math.max(0, needed - ready);
+          selected.capacity = selected.ready + selected.unsized;
           state.aggregate = Math.max(0, state.aggregate - ready);
           return { ready, preorder: needed - ready };
         };
@@ -3742,11 +3754,11 @@
       const totalNeededUnits = otherReservedUnits + (currentQty + qtyToAdd) * baseUnitsPerQty;
       const curStock = Math.max(0, Number(p.stock || 0));
       const availableBeforeAdd = Math.max(0, curStock - otherReservedUnits - currentQty * baseUnitsPerQty);
-      const lotCaps = !isItem ? getAvailablePaperLotCapacity_(p, otherReservedUnits) : null;
-      const hasTrackedLots = Boolean(lotCaps && Number(p.oldLotStock || 0) + Number(p.newLotStock || 0) > 0);
+      const lotCaps = !isItem ? getAvailablePaperLotCapacity_(p, otherReservedUnits) : [];
+      const hasTrackedLots = lotCaps.length > 0;
       const wholeLineUnits = (currentQty + qtyToAdd) * baseUnitsPerQty;
       const fitsOneLot = hasTrackedLots
-        ? (lotCaps.old >= wholeLineUnits || lotCaps.new >= wholeLineUnits)
+        ? lotCaps.some(lot => lot.capacity >= wholeLineUnits)
         : totalNeededUnits <= curStock;
       const addedReadyUnits = hasTrackedLots
         ? (fitsOneLot ? qtyToAdd * baseUnitsPerQty : 0)
@@ -3806,9 +3818,9 @@
             return;
           }
           const otherReserved = getProductReservedReadyUnits(part.id, itemKey);
-          const caps = p && p.productType !== "item" ? getAvailablePaperLotCapacity_(p, otherReserved) : null;
+          const caps = p && p.productType !== "item" ? getAvailablePaperLotCapacity_(p, otherReserved) : [];
           const needed = nextQty * Number(part.units);
-          const fits = caps ? (caps.old >= needed || caps.new >= needed) : (otherReserved + needed <= Number(p?.stock || 0));
+          const fits = caps.length ? caps.some(lot => lot.capacity >= needed) : (otherReserved + needed <= Number(p?.stock || 0));
           if (!p || !fits) {
             showToast(`Kho không đủ giấy ${part.name} để tăng thêm gói Mix`);
             return;
@@ -4550,7 +4562,8 @@
           const canMake = it.mixBreakdown.every(part => {
             const p = products.find(prod => prod.id === part.id);
             if (!p || !isMixEligibleA5Product(p)) return false;
-            const freeUnits = Math.max(0, Number(p.stock || 0) - getProductReservedReadyUnits(p.id));
+            const caps = getAvailablePaperLotCapacity_(p, getProductReservedReadyUnits(p.id));
+            const freeUnits = caps.length ? Math.max(...caps.map(lot => lot.capacity), 0) : Math.max(0, Number(p.stock || 0) - getProductReservedReadyUnits(p.id));
             return freeUnits >= Number(part.units || 0) * wantedQty;
           });
           if (canMake) {
