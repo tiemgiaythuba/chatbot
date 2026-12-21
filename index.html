@@ -3651,11 +3651,16 @@
     }
 
     function getAvailablePaperLotStates_(product, reservedUnits = 0) {
+      const isV2 = product?.lotsV2Active === true;
       const rawLots = Array.isArray(product?.lots) ? product.lots : [];
-      const lots = rawLots.length ? rawLots : [
-        { lotId: "old", readyStock: product?.oldLotStock, unsizedStock: product?.oldUnsizedLotStock },
-        { lotId: "new", readyStock: product?.newLotStock, unsizedStock: product?.newUnsizedLotStock }
-      ];
+      // Khi V2 đã bật, chỉ dùng các mẻ active thực tế. Tuyệt đối không
+      // fallback về hai cột old/new của schema cũ, kể cả khi danh sách mẻ rỗng.
+      const lots = isV2
+        ? rawLots.filter(lot => lot && lot.status === "active")
+        : (rawLots.length ? rawLots : [
+            { lotId: "old", readyStock: product?.oldLotStock, unsizedStock: product?.oldUnsizedLotStock, status: "active" },
+            { lotId: "new", readyStock: product?.newLotStock, unsizedStock: product?.newUnsizedLotStock, status: "active" }
+          ]);
       const hasAnyLot = lots.some(lot => Number(lot?.readyStock || 0) > 0 || Number(lot?.unsizedStock || 0) > 0 || Number(lot?.availableReady || 0) > 0 || Number(lot?.availableUnsized || 0) > 0);
       if (!hasAnyLot) return [];
       let heldReady = Math.max(0, Number(reservedUnits || 0));
@@ -5021,3 +5026,4 @@
   </script>
 </body>
 </html>
+
