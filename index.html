@@ -1587,55 +1587,6 @@
     .toast { bottom:max(18px,env(safe-area-inset-bottom)); width:max-content; min-width:min(180px,calc(100vw - 28px)); max-width:min(440px,calc(100vw - 28px)); padding:11px 15px; border:1px solid rgba(92,64,51,.16); border-left:4px solid var(--accent); border-radius:13px; background:rgba(250,247,242,.98); color:var(--text-main); box-shadow:0 10px 30px rgba(45,36,30,.16); font-size:12.5px; font-weight:600; line-height:1.45; text-align:left; white-space:normal; overflow-wrap:anywhere; word-break:normal; opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,12px); transition:opacity .2s ease,transform .2s ease,visibility .2s; }
     .toast.show { opacity:1; visibility:visible; transform:translate(-50%,0); }
     @media (max-width:380px) { .toast { max-width:calc(100vw - 20px); font-size:12px; } }
-
-    /* Chính sách vận chuyển và đổi trả */
-    .store-policy-check {
-      display:flex; align-items:flex-start; gap:10px; padding:12px;
-      border:1px solid var(--border); border-radius:10px; background:var(--bg-surface);
-      color:var(--text-main); font-size:12.5px; line-height:1.55;
-    }
-    .store-policy-check input { flex:0 0 auto; width:17px; height:17px; margin-top:2px; accent-color:var(--accent); }
-    .store-policy-check a { color:var(--primary); font-weight:700; text-decoration:underline; text-underline-offset:2px; }
-    .store-policy-backdrop {
-      position:fixed; inset:0; z-index:150; display:none; align-items:center; justify-content:center;
-      padding:18px; background:rgba(34,29,24,.58); backdrop-filter:blur(3px);
-    }
-    .store-policy-backdrop.open { display:flex; }
-    .store-policy-dialog {
-      width:min(680px, 100%); max-height:min(88vh, 820px); display:flex; flex-direction:column;
-      overflow:hidden; border:1px solid var(--border); border-radius:16px; background:var(--bg-card);
-      box-shadow:0 18px 60px rgba(0,0,0,.24); color:var(--text-main);
-    }
-    .store-policy-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:18px 20px 14px; border-bottom:1px solid var(--border); }
-    .store-policy-head h2 { color:var(--primary); font-family:'Lora',serif; font-size:19px; line-height:1.35; }
-    .store-policy-close { flex:0 0 auto; width:36px; height:36px; border:1px solid var(--border); border-radius:50%; background:var(--bg-surface); color:var(--text-main); font-size:23px; cursor:pointer; }
-    .store-policy-content { overflow:auto; padding:16px 20px 20px; font-size:13px; line-height:1.65; overscroll-behavior:contain; }
-    .store-policy-content { display:grid; gap:12px; }
-    .store-policy-content p { margin:0; }
-    .store-policy-intro { color:var(--text-muted); }
-    .store-policy-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:10px; border:1px solid var(--border); border-radius:12px; background:var(--bg-surface); }
-    .store-policy-summary div { padding:5px 8px; border-left:2px solid var(--accent); }
-    .store-policy-summary strong { display:block; margin-bottom:3px; color:var(--primary); font-size:12px; }
-    .store-policy-summary span { display:block; color:var(--text-muted); font-size:11.5px; line-height:1.45; }
-    .store-policy-section { padding:13px 14px; border:1px solid var(--border); border-radius:12px; background:#fff; }
-    .store-policy-section h3 { display:flex; align-items:center; gap:9px; margin:0 0 10px; color:var(--primary); font-size:14px; line-height:1.4; }
-    .store-policy-section h4 { margin:13px 0 6px; color:var(--text-main); font-size:12.5px; }
-    .store-policy-section h4:first-of-type { margin-top:0; }
-    .store-policy-section p { margin:7px 0; }
-    .store-policy-section ul { margin:6px 0 4px 19px; padding:0; }
-    .store-policy-section li { margin:5px 0; padding-left:2px; }
-    .store-policy-number { flex:0 0 27px; width:27px; height:27px; display:grid; place-items:center; border-radius:9px; background:var(--accent-soft); color:var(--accent); font-size:11px; font-weight:700; }
-    .store-policy-callout { margin-top:8px !important; padding:10px 11px; border-radius:9px; background:var(--bg-soft); color:var(--text-main); }
-    .store-policy-thanks { padding:13px; border:1px solid var(--border); border-radius:12px; background:var(--bg-surface); color:var(--primary); font-weight:600; }
-    @media (max-width:520px) { .store-policy-summary { grid-template-columns:1fr; gap:5px; } .store-policy-summary div { padding:6px 8px; } }
-    @media (max-width:600px) {
-      .store-policy-backdrop { align-items:flex-end; padding:0; }
-      .store-policy-dialog { width:100%; max-height:90vh; border-radius:16px 16px 0 0; }
-      .store-policy-head { padding:16px; }
-      .store-policy-content { padding:14px 16px 22px; }
-      .store-policy-head h2 { font-size:17px; }
-    }
-
   </style>
 </head>
 <body>
@@ -1924,86 +1875,12 @@
             <input type="text" id="custNote" class="form-input" placeholder="VD: Giao giờ hành chính..." />
           </div>
 
-          <div class="form-group" style="margin:2px 0 0;">
-            <label class="store-policy-check" for="acceptStorePolicy">
-              <input type="checkbox" id="acceptStorePolicy" required aria-describedby="storePolicyAgreementText" />
-              <span id="storePolicyAgreementText">Tôi đã đọc và đồng ý với <a href="#storePolicyDialog" onclick="event.preventDefault(); openStorePolicyDialog(this)">Chính sách chuẩn bị hàng, vận chuyển &amp; đổi trả</a>.</span>
-            </label>
-          </div>
-
           <div id="checkoutErrorBox" style="display:none; background:#FBECE9; border:1px solid #ECCAC4; color:#B84A39; border-radius:10px; padding:9px 11px; font-size:12.5px; line-height:1.45;"></div>
 
           <button type="submit" class="submit-order-btn" id="submitOrderBtn">Đặt hàng</button>
         </form>
       </div>
     </div>
-  </div>
-
-  <div class="store-policy-backdrop" id="storePolicyDialog" aria-hidden="true" onclick="if(event.target===this) closeStorePolicyDialog()">
-    <section class="store-policy-dialog" role="dialog" aria-modal="true" aria-labelledby="storePolicyTitle" tabindex="-1">
-      <header class="store-policy-head">
-        <h2 id="storePolicyTitle">Chính sách chuẩn bị hàng, vận chuyển &amp; đổi trả<br><span style="font-family:inherit;font-size:14px;font-weight:500;">Tiệm giấy Thứ Ba</span></h2>
-        <button type="button" class="store-policy-close" aria-label="Đóng chính sách" onclick="closeStorePolicyDialog()">×</button>
-      </header>
-      <div class="store-policy-content">
-        <p class="store-policy-intro">Giấy của Tiệm giấy Thứ Ba được làm thủ công từ giấy cũ và các nguyên liệu khác. Chính sách dưới đây giúp bạn nắm rõ thời gian chuẩn bị, cách kiểm tra kiện hàng và trường hợp được hỗ trợ đổi trả.</p>
-
-        <div class="store-policy-summary" aria-label="Tóm tắt chính sách">
-          <div><strong>Thời gian chuẩn bị</strong><span>Hàng có sẵn: 1–2 ngày làm việc. Hàng đặt trước: 1–3 tuần.</span></div>
-          <div><strong>Thời hạn báo lỗi</strong><span>Trong 7 ngày kể từ khi đơn được giao thành công.</span></div>
-          <div><strong>Phạm vi hỗ trợ</strong><span>Lỗi từ Tiệm hoặc vận chuyển; cần ảnh chụp/video làm căn cứ.</span></div>
-        </div>
-
-        <section class="store-policy-section" aria-labelledby="policyPrepTitle">
-          <h3 id="policyPrepTitle"><span class="store-policy-number">01</span>Chuẩn bị hàng &amp; đóng gói</h3>
-          <ul>
-            <li><strong>Sản phẩm có sẵn:</strong> Tiệm đóng gói và bàn giao cho đơn vị vận chuyển trong 1–2 ngày làm việc kể từ khi xác nhận đơn.</li>
-            <li><strong>Đơn có hàng đặt trước:</strong> Thời gian chuẩn bị từ 1–3 tuần, tùy loại giấy và số lượng.</li>
-            <li><strong>Đơn làm theo yêu cầu, in ấn riêng hoặc số lượng lớn:</strong> Tiệm sẽ hẹn ngày gửi dự kiến khi chốt đơn.</li>
-          </ul>
-        </section>
-
-        <section class="store-policy-section" aria-labelledby="policyReceiveTitle">
-          <h3 id="policyReceiveTitle"><span class="store-policy-number">02</span>Kiểm tra khi nhận hàng</h3>
-          <p>Giấy nhạy cảm với nước và lực gập. Khi nhận kiện, bạn vui lòng kiểm tra bên ngoài xem có bị ướt, rách, móp hoặc gãy góc không.</p>
-          <p>Bạn nên quay video liền mạch khi mở gói, thể hiện rõ mã vận đơn và tình trạng kiện hàng trước khi bóc. Video giúp Tiệm xác minh và hỗ trợ nhanh nếu hàng bị ẩm, cong gãy nặng, thiếu hoặc nhầm mẫu do vận chuyển.</p>
-        </section>
-
-        <section class="store-policy-section" aria-labelledby="policyNatureTitle">
-          <h3 id="policyNatureTitle"><span class="store-policy-number">03</span>Đặc điểm tự nhiên của giấy thủ công</h3>
-          <p>Các đặc điểm dưới đây không được xem là lỗi sản phẩm:</p>
-          <ul>
-            <li>Sắc độ giữa các đợt giấy có thể chênh nhẹ do nguồn giấy tái chế và nguyên liệu tự nhiên thay đổi theo mùa (vỏ quýt, quế, lá tre, bã cà phê, lá dứa, hoa cúc…).</li>
-            <li>Bề mặt có thể có đốm sợi hoặc vụn thảo mộc li ti; độ dày chênh lệch nhẹ; viền xước tự nhiên ở sản phẩm giữ viền thô.</li>
-            <li>Giấy hơi cong nhẹ do thay đổi độ ẩm có thể được kẹp phẳng dưới vài cuốn sách nặng trong vài giờ đến một ngày.</li>
-          </ul>
-        </section>
-
-        <section class="store-policy-section" aria-labelledby="policyReturnsTitle">
-          <h3 id="policyReturnsTitle"><span class="store-policy-number">04</span>Trường hợp được hỗ trợ đổi trả miễn phí</h3>
-          <p>Tiệm tiếp nhận yêu cầu trong vòng <strong>7 ngày kể từ khi đơn được giao thành công</strong> nếu lỗi phát sinh từ Tiệm hoặc quá trình vận chuyển. Bạn vui lòng gửi ảnh chụp/video để Tiệm kiểm tra.</p>
-          <ul>
-            <li>Giao nhầm mẫu, sai loại giấy, sai kích thước hoặc thiếu số lượng.</li>
-            <li>Giấy bị ướt, ẩm mốc, rách nát hoặc gãy gập nặng khi vận chuyển đến mức không thể sử dụng.</li>
-            <li>Lỗi hoàn thiện rõ rệt từ Tiệm: in lệch/nhòe nặng, hỏng khoen sổ, bung gáy hoặc dấu sáp bể vỡ, không còn nguyên hình.</li>
-          </ul>
-          <h4>Cách xử lý</h4>
-          <p>Tiệm sẽ gửi bù sản phẩm mới và chịu phí vận chuyển, hoặc hoàn tiền tương ứng với phần hàng lỗi/thiếu. Nếu giấy thuộc mẻ nguyên liệu đã hết, Tiệm sẽ báo để bạn chọn mẫu tương đương hoặc nhận hoàn tiền.</p>
-        </section>
-
-        <section class="store-policy-section" aria-labelledby="policyExclusionsTitle">
-          <h3 id="policyExclusionsTitle"><span class="store-policy-number">05</span>Trường hợp không áp dụng đổi trả</h3>
-          <ul>
-            <li>Yêu cầu gửi sau 7 ngày kể từ khi nhận hàng.</li>
-            <li>Sản phẩm đã qua sử dụng hoặc hư hỏng do bảo quản ở nơi ẩm ướt sau khi nhận.</li>
-            <li>Đơn làm theo yêu cầu riêng đã duyệt mẫu (thiết kế/in ấn riêng, kích thước riêng, số lượng lớn đặt làm mới), trừ lỗi phát sinh từ khâu làm hàng hoặc vận chuyển.</li>
-            <li>Đổi ý theo cảm tính sau khi đã nhận hàng.</li>
-          </ul>
-        </section>
-
-        <p class="store-policy-thanks">Cảm ơn bạn đã chọn giấy thủ công của Tiệm giấy Thứ Ba và dành thời gian đọc chính sách. Tiệm trân trọng sự tin tưởng của bạn.</p>
-      </div>
-    </section>
   </div>
 
   <!-- Modal Tra cứu đơn hàng -->
@@ -2041,8 +1918,8 @@
 
     const SOCIAL_LINKS = {
       facebook: "https://www.facebook.com/tiemgiaythuba/",
-      instagram: "https://www.instagram.com/tiemgiaythuba/",
-      threads: "https://www.threads.com/@tiemgiaythuba"
+      instagram: "https://www.instagram.com/tiemgiay.thuba/",
+      threads: "https://www.threads.com/@tiemgiay.thuba"
     };
 
     const SESSION_STORAGE_KEY = "tiemgiay_session_id";
@@ -2075,22 +1952,8 @@
     }
 
     let products = [];
-    const PRODUCT_CATALOG_CACHE_KEY = "tiemgiay_public_catalog_cache_v1";
-    const PRODUCT_CATALOG_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-    function hydrateCatalogFromCache() {
-      try {
-        const cached = JSON.parse(localStorage.getItem(PRODUCT_CATALOG_CACHE_KEY) || "null");
-        if (!cached || !Array.isArray(cached.products) || Date.now() - Number(cached.savedAt || 0) > PRODUCT_CATALOG_CACHE_MAX_AGE_MS) return false;
-        products = cached.products;
-        renderCategories();
-        renderMixPackBuilder();
-        renderProducts();
-        return true;
-      } catch (e) { return false; }
-    }
-    function saveCatalogToCache(items) {
-      try { localStorage.setItem(PRODUCT_CATALOG_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), products: items })); } catch (e) {}
-    }
+    let catalogLastFetchedAt = 0;
+    let catalogLoadInFlight = false;
     let publishedFeedbacks = [];
     let cart = [];
     let chatHistory = [];
@@ -2962,10 +2825,9 @@
       const optimisticLikes = priorLikes + 1;
       if (item) { item.likes = optimisticLikes; item.likedByMe = true; }
       setButtonState(true, optimisticLikes, true);
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 20000);
+      const likeRequest = JSON.stringify({ action: "like_feedback", feedbackId, likerToken: getFeedbackLikerToken() });
       try {
-        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "like_feedback", feedbackId, likerToken: getFeedbackLikerToken() }), signal: controller.signal });
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: likeRequest, keepalive: new Blob([likeRequest]).size <= 60000 });
         const data = await res.json();
         if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || "Không ghi nhận được lượt thích");
         const serverLikes = Number(data.likes);
@@ -2977,8 +2839,8 @@
       } catch (err) {
         if (item) { item.likes = priorLikes; item.likedByMe = priorLiked; }
         setButtonState(priorLiked, priorLikes, false);
-        showToast("Chưa thể thả tim: " + (err.name === "AbortError" ? "máy chủ phản hồi quá lâu, thử lại nhé" : (err.message || "Lỗi kết nối")));
-      } finally { clearTimeout(timeoutId); }
+        showToast("Chưa thể thả tim: " + (err.message || "Lỗi kết nối"));
+      }
     }
 
     let feedbackLoadFailed = false;
@@ -3121,16 +2983,23 @@
     // -------------------------------------------------------------------------
     // 1. TẢI DANH MỤC TỪ GOOGLE SHEETS
     // -------------------------------------------------------------------------
-    async function loadProducts() {
+    async function loadProducts(options = {}) {
+      if (catalogLoadInFlight) return false;
+      catalogLoadInFlight = true;
+      const forceFresh = options && options.fresh === true;
+      const timeoutMs = Number(options && options.timeoutMs) > 0 ? Number(options.timeoutMs) : 25000;
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 25000);
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const res = await fetch(SCRIPT_URL, { signal: controller.signal });
+        const requestUrl = forceFresh
+          ? `${SCRIPT_URL}${SCRIPT_URL.includes("?") ? "&" : "?"}fresh=1&_=${Date.now()}`
+          : SCRIPT_URL;
+        const res = await fetch(requestUrl, { signal: controller.signal, cache: forceFresh ? "no-store" : "default" });
         const data = await res.json();
         if (!res.ok) throw new Error(`Máy chủ phản hồi HTTP ${res.status}`);
         if (data.ok && Array.isArray(data.products)) {
           products = data.products;
-          saveCatalogToCache(products);
+          catalogLastFetchedAt = Date.now();
           feedbackLoadFailed = false;
           publishedFeedbacks = Array.isArray(data.feedbacks)
             ? data.feedbacks
@@ -3191,7 +3060,7 @@
           if (grid) grid.innerHTML = `<div role="alert" style="text-align:center;padding:24px;color:#9C5A1E;">Không tải được dữ liệu kho. Hãy kiểm tra kết nối rồi thử làm mới.</div>`;
         }
         return false;
-      } finally { clearTimeout(timeoutId); }
+      } finally { clearTimeout(timeoutId); catalogLoadInFlight = false; }
     }
 
     function renderCategories() {
@@ -3558,13 +3427,6 @@
       if (stockOnly) list = list.filter(p => Math.max(0, Number(p.stock || 0) - getProductReservedReadyUnits(p.id)) > 0);
       if (productSort === "newest") list = [...list].reverse();
       if (productSort === "priceAsc") list = [...list].sort((a, b) => getProductDisplayPrice(a) - getProductDisplayPrice(b));
-      // Giữ cùng nhóm với Admin: giấy trước, dụng cụ & bộ kit sau; lựa chọn sắp xếp chỉ áp dụng trong từng nhóm.
-      list = list.map((product, index) => ({ product, index }))
-        .sort((a, b) => {
-          const groupOrder = (a.product.productType === "item" ? 1 : 0) - (b.product.productType === "item" ? 1 : 0);
-          return groupOrder || a.index - b.index;
-        })
-        .map(entry => entry.product);
       renderProductFilterSummary();
 
       const grid = document.getElementById("productGrid");
@@ -3731,6 +3593,7 @@
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
+          keepalive: true,
           body: JSON.stringify({
             action: "register_waitlist",
             waitlist: {
@@ -4331,13 +4194,6 @@
     async function submitOrder(e) {
       e.preventDefault();
       if (!cart.length) return;
-      const policyCheckbox = document.getElementById("acceptStorePolicy");
-      if (!policyCheckbox?.checked) {
-        const errBox = document.getElementById("checkoutErrorBox");
-        if (errBox) { errBox.textContent = "Vui lòng đọc và đồng ý với chính sách trước khi đặt hàng."; errBox.style.display = "block"; }
-        policyCheckbox?.focus();
-        return;
-      }
 
       cleanSocialInputOnBlur();
       cleanBackupSocialInputOnBlur();
@@ -4390,7 +4246,7 @@
         sessionId: chatSessionId,
         chatTranscript: chatHistory.slice(-20),
         hasPreorder,
-        acceptNewLotWait: false,
+        acceptNewLotWait: true,
         items: allocatedItems.map(c => ({
           id: c.id,
           name: c.name,
@@ -4434,9 +4290,11 @@
         let res, data;
         let consentAsked = false;
         while (true) {
+          const createOrderRequest = JSON.stringify({ action: "create_order", requestId: orderPayload.requestId, order: orderPayload });
           res = await fetch(SCRIPT_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "create_order", requestId: orderPayload.requestId, order: orderPayload })
+            body: createOrderRequest,
+            keepalive: new Blob([createOrderRequest]).size <= 60000
           });
           data = await res.json();
           if (data && data.requiresNewBatchConsent && !consentAsked) {
@@ -4491,7 +4349,7 @@
             ...orderPayload,
             socialHandle: savedSocialDisplay
           });
-          loadProducts();
+          loadProducts({ fresh: true });
         } else {
           // Quy tắc 2: Nếu mã giảm giá vừa hết lượt hoặc ưu đãi hết hạn, dừng tạo đơn & báo khách xác nhận lại giá
           const errText = data.error || "Chưa tạo được đơn hàng, bạn kiểm tra lại giỏ giúp tiệm nhé!";
@@ -4500,7 +4358,7 @@
             const vInp = document.getElementById("voucherCodeInput");
             if (vInp) vInp.value = "";
           }
-          await loadProducts();
+          await loadProducts({ fresh: true });
           renderCartDrawer();
           if (errBox) {
             errBox.textContent = errText;
@@ -4651,7 +4509,8 @@
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "notify_transfer_sent", orderId, phone })
+          body: JSON.stringify({ action: "notify_transfer_sent", orderId, phone }),
+          keepalive: true
         });
         const data = await res.json();
         if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || "Không thể ghi nhận lúc này.");
@@ -4984,7 +4843,6 @@
       chatHistory.push({ role: "user", text });
 
       const typingEl = appendTypingIndicator();
-      let chatTimeoutId = null;
       try {
         const currentCustInfo = {
           customerName: document.getElementById("custName")?.value.trim() || "",
@@ -4992,18 +4850,17 @@
           platform: document.getElementById("custPlatform")?.value || "",
           socialHandle: document.getElementById("custHandle")?.value.trim() || ""
         };
-        const chatController = new AbortController();
-        chatTimeoutId = setTimeout(() => chatController.abort(), 45000);
+        const chatRequest = JSON.stringify({
+          action: "chat",
+          message: text,
+          history: chatHistory.slice(-10),
+          sessionId: chatSessionId,
+          customerInfo: currentCustInfo
+        });
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
-          body: JSON.stringify({
-            action: "chat",
-            message: text,
-            history: chatHistory.slice(-10),
-            sessionId: chatSessionId,
-            customerInfo: currentCustInfo
-          }),
-          signal: chatController.signal
+          body: chatRequest,
+          keepalive: new Blob([chatRequest]).size <= 60000
         });
         const data = await res.json();
         if (!res.ok || data?.ok === false) throw new Error(data?.error || "Tiệm chưa nhận được phản hồi, bạn thử lại nhé.");
@@ -5022,15 +4879,12 @@
       } catch (err) {
         typingEl.remove();
         if (chatHistory.length && chatHistory[chatHistory.length - 1].role === "user" && chatHistory[chatHistory.length - 1].text === text) chatHistory.pop();
-        const message = err && err.name === "AbortError"
-          ? "Tiệm chưa phản hồi trong 45 giây. Bạn thử gửi lại sau một chút nhé ạ."
-          : "Kết nối với tiệm hơi chập chờn một chút, bạn thử nhắn lại giúp tiệm nhé!";
+        const message = "Kết nối với tiệm hơi chập chờn một chút, bạn thử nhắn lại giúp tiệm nhé!";
         appendBotMessage(message, {
           showContactButtons: true,
           contactPrefill: text
         });
       } finally {
-        if (chatTimeoutId) clearTimeout(chatTimeoutId);
         chatRequestInFlight = false;
         sendBtn.disabled = false;
         sendBtn.removeAttribute("aria-busy");
@@ -5047,7 +4901,7 @@
       button.classList.add("is-loading");
       button.setAttribute("aria-busy", "true");
       try {
-        const loaded = await loadProducts();
+        const loaded = await loadProducts({ fresh: true });
         if (loaded) showToast("Danh mục đã được cập nhật.");
         else showToast("Chưa thể làm mới danh mục. Vui lòng thử lại.");
       } catch (err) {
@@ -5057,40 +4911,6 @@
         button.classList.remove("is-loading");
         button.removeAttribute("aria-busy");
       }
-    }
-
-
-    let storePolicyOpener = null;
-    function openStorePolicyDialog(opener) {
-      const backdrop = document.getElementById("storePolicyDialog");
-      if (!backdrop) return;
-      storePolicyOpener = opener instanceof HTMLElement ? opener : document.activeElement;
-      backdrop.classList.add("open");
-      backdrop.setAttribute("aria-hidden", "false");
-      const app = document.querySelector(".app-shell");
-      if (app) app.inert = true;
-      backdrop.querySelector(".store-policy-close")?.focus();
-    }
-    function closeStorePolicyDialog() {
-      const backdrop = document.getElementById("storePolicyDialog");
-      if (!backdrop || !backdrop.classList.contains("open")) return;
-      backdrop.classList.remove("open");
-      backdrop.setAttribute("aria-hidden", "true");
-      const app = document.querySelector(".app-shell");
-      if (app) app.inert = false;
-      if (storePolicyOpener instanceof HTMLElement && document.contains(storePolicyOpener)) storePolicyOpener.focus();
-      storePolicyOpener = null;
-    }
-    function trapStorePolicyFocus(event) {
-      if (event.key !== "Tab") return;
-      const backdrop = document.getElementById("storePolicyDialog");
-      if (!backdrop?.classList.contains("open")) return;
-      const focusables = [...backdrop.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])')]
-        .filter(el => el.getClientRects().length > 0);
-      if (!focusables.length) { event.preventDefault(); backdrop.querySelector(".store-policy-dialog")?.focus(); return; }
-      const first = focusables[0], last = focusables[focusables.length - 1];
-      if (event.shiftKey && (document.activeElement === first || !backdrop.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && (document.activeElement === last || !backdrop.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
     }
 
     const BUYER_GUIDE_SEEN_KEY = "thuBaBuyerGuideSeen_v1";
@@ -5168,15 +4988,19 @@
         });
       });
       document.addEventListener("keydown", event => {
-        if (event.key === "Escape") { toggleCatalogSortMenu(false); closeBuyerGuide(); closeStorePolicyDialog(); }
+        if (event.key === "Escape") { toggleCatalogSortMenu(false); closeBuyerGuide(); }
         handleContactChannelDropdownKeydown(event);
         trapBuyerGuideFocus(event);
-        trapStorePolicyFocus(event);
       });
       updateCatalogSortUi();
-      // Hiển thị bản catalog gần đây ngay lập tức; loadProducts() chạy nền để xác thực/cập nhật.
-      hydrateCatalogFromCache();
-      loadProducts();
+      // Không dựng danh mục từ localStorage; chờ dữ liệu mới từ máy chủ trước khi hiển thị hàng/tồn.
+      loadProducts({ fresh: true });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && Date.now() - catalogLastFetchedAt > 30000) loadProducts({ fresh: true });
+      });
+      window.addEventListener("focus", () => {
+        if (Date.now() - catalogLastFetchedAt > 30000) loadProducts({ fresh: true });
+      });
       let guideSeen = false;
       try { guideSeen = localStorage.getItem(BUYER_GUIDE_SEEN_KEY) === "1"; } catch (e) {}
       if (!guideSeen) setTimeout(openBuyerGuide, 420);
