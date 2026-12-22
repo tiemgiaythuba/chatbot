@@ -315,7 +315,9 @@
     .catalog-filter-row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:10px; }
     .catalog-stock-toggle { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:6px 10px; border:1px solid var(--border); border-radius:999px; background:var(--bg-card); color:var(--text-muted); font-size:12px; cursor:pointer; }
     .catalog-stock-toggle.active { background:var(--accent-soft); border-color:#B7D3BA; color:#2E5A36; font-weight:600; }
+    .catalog-stock-toggle.is-sale.active { background:#FBECE9; border-color:#E9C9C1; color:#9E493D; }
     .catalog-stock-toggle input { accent-color:var(--accent); }
+    .catalog-stock-toggle.is-sale input { accent-color:#9E493D; }
     .active-filter-chip { display:inline-flex; align-items:center; gap:5px; max-width:100%; padding:6px 9px; border-radius:999px; background:var(--primary); color:#fff; font-size:11.5px; }
     .clear-filter-btn { border:0; background:transparent; color:inherit; font:inherit; font-size:11.5px; cursor:pointer; padding:0 2px; }
     .pull-refresh-indicator { position:fixed; z-index:60; top:72px; left:50%; width:38px; height:38px; margin-left:-19px; border-radius:50%; background:var(--primary); color:#fff; display:grid; place-items:center; opacity:0; transform:translateY(-60px) rotate(0deg); pointer-events:none; transition:opacity .12s, transform .12s; box-shadow:var(--shadow-md); }
@@ -918,6 +920,14 @@
       font-weight: 700;
       color: var(--primary);
     }
+    .catalog-sale-price-row { display:flex; align-items:baseline; flex-wrap:wrap; gap:5px; }
+    .catalog-sale-original { color:var(--text-muted); font-size:11.5px; font-weight:500; }
+    .catalog-sale-current { color:#9E493D; font-size:14px; font-weight:750; }
+    .catalog-sale-tag, .product-sale-badge { display:inline-flex; align-items:center; border:1px solid #E9C9C1; border-radius:999px; background:#FBECE9; color:#9E493D; font-size:10.5px; line-height:1.3; font-weight:700; padding:2px 7px; white-space:nowrap; }
+    .prod-title-row { display:flex; align-items:flex-start; flex-wrap:wrap; gap:6px; min-width:0; flex:1; }
+    .cart-sale-price { display:inline-flex; align-items:baseline; flex-wrap:wrap; gap:5px; }
+    .cart-sale-original { color:var(--text-muted); font-size:11px; font-weight:500; }
+    .cart-sale-current { color:#9E493D; font-weight:700; }
 
     .buy-option-controls {
       display: flex;
@@ -1664,23 +1674,22 @@
         <div class="catalog-tools">
           <label class="catalog-search-wrap" for="productSearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="productSearch" class="catalog-search" type="search" placeholder="Tìm theo tên, kích thước, màu, chủ đề hoặc công dụng" autocomplete="off" /></label>
           <div class="catalog-actions">
-          <div class="catalog-sort-wrap catalog-sort" id="catalogSortWrap">
-            <button type="button" class="catalog-sort-trigger" id="catalogSortTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="catalogSortMenu">
-              <span id="catalogSortLabel">Sắp xếp: Mặc định</span>
+          <div class="catalog-sort-wrap catalog-sort" id="catalogStatusWrap">
+            <button type="button" class="catalog-sort-trigger" id="catalogStatusTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="catalogStatusMenu">
+              <span id="catalogStatusLabel">Trạng thái: Tất cả</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
             </button>
-            <div class="catalog-sort-menu" id="catalogSortMenu" role="listbox" aria-label="Sắp xếp sản phẩm">
-              <button type="button" class="catalog-sort-option selected" data-sort-value="default" role="option" aria-selected="true"><span>Mặc định</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
-              <button type="button" class="catalog-sort-option" data-sort-value="newest" role="option" aria-selected="false"><span>Mới về</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
-              <button type="button" class="catalog-sort-option" data-sort-value="priceAsc" role="option" aria-selected="false"><span>Giá thấp đến cao</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
+            <div class="catalog-sort-menu" id="catalogStatusMenu" role="listbox" aria-label="Lọc trạng thái sản phẩm">
+              <button type="button" class="catalog-sort-option selected" data-filter-value="all" role="option" aria-selected="true"><span>Tất cả</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
+              <button type="button" class="catalog-sort-option" data-filter-value="available" role="option" aria-selected="false"><span>Còn hàng</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
+              <button type="button" class="catalog-sort-option" data-filter-value="discounted" role="option" aria-selected="false"><span>Đang giảm giá</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
+              <button type="button" class="catalog-sort-option" data-filter-value="preorder" role="option" aria-selected="false"><span>Hết hàng sẵn</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>
             </div>
           </div>
           <button type="button" class="catalog-refresh-btn" id="catalogRefreshBtn" aria-label="Tải lại sản phẩm và đánh giá" title="Tải lại sản phẩm và đánh giá" onclick="refreshCatalog(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"></path><path d="M4 17v-5h5"></path><path d="M5.6 9a7 7 0 0 1 11.55-2.6L20 12M4 12l2.85 5.6A7 7 0 0 0 18.4 15"></path></svg></button>
           </div>
         </div>
-        <div class="catalog-filter-row" id="activeProductFilters">
-          <label class="catalog-stock-toggle" id="stockOnlyLabel"><input type="checkbox" id="stockOnly" /> Còn hàng</label>
-        </div>
+        <div class="catalog-filter-row" id="activeProductFilters" aria-live="polite"></div>
         <div id="mixPackSection"></div>
         <div class="product-grid" id="productGrid">
           <div style="text-align:center; padding:30px; color:var(--text-muted); font-size:13.5px;">Đang tải danh mục giấy...</div>
@@ -1960,8 +1969,7 @@
     let chatRequestInFlight = false;
     let activeCategory = "Tất cả";
     let productSearch = "";
-    let stockOnly = false;
-    let productSort = "default";
+    let catalogStatusFilter = "all";
     let mixDraft = {};
     let catalogQty = {};
     let bankConfig = { bankId: "", accountNo: "", accountName: "" };
@@ -2292,7 +2300,7 @@
       const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !wrap.classList.contains("open");
       ["custPlatform", "custBackupPlatform"].forEach(id => closeContactChannelDropdown(id));
       if (!shouldOpen) return;
-      toggleCatalogSortMenu(false);
+      toggleCatalogStatusMenu(false);
       wrap.classList.add("open");
       trigger.setAttribute("aria-expanded", "true");
       syncContactChannelDropdown(selectId);
@@ -2566,6 +2574,10 @@
           if (!p || p.visible === false) {
             changed = true;
           } else {
+            if (item.buyMode === "pack" || item.buyMode === "unit") {
+              const currentPrice = getProductPriceMeta(p, item.buyMode).sale;
+              if (Number(item.price) !== currentPrice) { item.price = currentPrice; changed = true; }
+            }
             validCart.push(item);
           }
         }
@@ -3107,30 +3119,52 @@
       return normalizeSearchText([p.name, p.category, p.productType, p.specs, p.baseUnit, p.packUnit].join(" "));
     }
 
-    function getProductDisplayPrice(p) {
-      const values = [Number(p.packPrice), Number(p.unitPrice)].filter(v => Number.isFinite(v) && v > 0);
-      return values.length ? Math.min(...values) : Number.MAX_SAFE_INTEGER;
+    function getProductSalePercent(p) {
+      const raw = Number(p?.salePercent || 0);
+      return Number.isFinite(raw) ? Math.max(0, Math.min(90, Math.round(raw))) : 0;
     }
-
+    function getProductSalePrice(basePrice, salePercent) {
+      const base = Math.max(0, Math.round(Number(basePrice || 0)));
+      const percent = Math.max(0, Math.min(90, Math.round(Number(salePercent || 0))));
+      if (!base || !percent) return base;
+      return Math.max(1, Math.round(base * (100 - percent) / 100));
+    }
+    function getProductPriceMeta(p, mode) {
+      const original = Math.max(0, Number(mode === "pack" ? p?.packPrice : p?.unitPrice) || 0);
+      const percent = getProductSalePercent(p);
+      const sale = getProductSalePrice(original, percent);
+      return { original, sale, percent: sale < original ? percent : 0, discounted: sale < original };
+    }
+    function hasProductDiscount(p) {
+      return getProductPriceMeta(p, "pack").discounted || getProductPriceMeta(p, "unit").discounted;
+    }
+    function renderCatalogPrice(p, mode) {
+      const meta = getProductPriceMeta(p, mode);
+      if (!meta.discounted) return `<div class="buy-option-price">${formatVND(meta.original)}</div>`;
+      return `<div class="buy-option-price catalog-sale-price-row"><span class="catalog-sale-tag">-${meta.percent}%</span><del class="catalog-sale-original">${formatVND(meta.original)}</del><strong class="catalog-sale-current">${formatVND(meta.sale)}</strong></div>`;
+    }
+    function renderCartLinePrice(item) {
+      const product = products.find(p => String(p.id) === String(item.id));
+      const meta = product && (item.buyMode === "pack" || item.buyMode === "unit") ? getProductPriceMeta(product, item.buyMode) : null;
+      if (!meta?.discounted) return `${formatVND(item.price)} / ${escapeHtml(item.unitLabel || "phần")}`;
+      return `<span class="cart-sale-price"><del class="cart-sale-original">${formatVND(meta.original)}</del><strong class="cart-sale-current">${formatVND(meta.sale)}</strong><span class="catalog-sale-tag">-${meta.percent}%</span></span> / ${escapeHtml(item.unitLabel || "phần")}`;
+    }
     function renderProductFilterSummary() {
       const row = document.getElementById("activeProductFilters");
-      const stockLabel = document.getElementById("stockOnlyLabel");
-      if (!row || !stockLabel) return;
-      stockLabel.classList.toggle("active", stockOnly);
+      if (!row) return;
+      const statusLabels = { all: "", available: "Còn hàng", discounted: "Đang giảm giá", preorder: "Hết hàng sẵn" };
       const chips = [];
-      if (activeCategory !== "Tất cả") chips.push(["Danh mục", activeCategory]);
-      if (productSearch) chips.push(["Tìm", productSearch]);
-      if (stockOnly) chips.push(["Kho", "Còn hàng"]);
-      if (productSort === "newest") chips.push(["Sắp xếp", "Mới về"]);
-      if (productSort === "priceAsc") chips.push(["Sắp xếp", "Giá thấp đến cao"]);
+      if (activeCategory !== "Tất cả") chips.push(activeCategory);
+      if (productSearch) chips.push(`Tìm: ${productSearch}`);
+      if (catalogStatusFilter !== "all") chips.push(statusLabels[catalogStatusFilter] || "");
       row.querySelectorAll(".active-filter-chip, .clear-filter-btn").forEach(el => el.remove());
-      chips.forEach(([, value]) => {
+      chips.filter(Boolean).forEach(value => {
         const chip = document.createElement("span");
         chip.className = "active-filter-chip";
         chip.textContent = value;
         row.appendChild(chip);
       });
-      if (chips.length) {
+      if (chips.some(Boolean)) {
         const clear = document.createElement("button");
         clear.type = "button";
         clear.className = "clear-filter-btn";
@@ -3140,49 +3174,42 @@
       }
     }
 
-    function updateCatalogSortUi() {
-      const labels = {
-        default: "Mặc định",
-        newest: "Mới về",
-        priceAsc: "Giá thấp đến cao"
-      };
-      const label = document.getElementById("catalogSortLabel");
-      if (label) label.textContent = `Sắp xếp: ${labels[productSort] || labels.default}`;
-      document.querySelectorAll(".catalog-sort-option").forEach(option => {
-        const selected = option.dataset.sortValue === productSort;
+    function updateCatalogStatusUi() {
+      const labels = { all: "Tất cả", available: "Còn hàng", discounted: "Đang giảm giá", preorder: "Hết hàng sẵn" };
+      const label = document.getElementById("catalogStatusLabel");
+      if (label) label.textContent = `Trạng thái: ${labels[catalogStatusFilter] || labels.all}`;
+      document.querySelectorAll("#catalogStatusMenu .catalog-sort-option").forEach(option => {
+        const selected = option.dataset.filterValue === catalogStatusFilter;
         option.classList.toggle("selected", selected);
         option.setAttribute("aria-selected", String(selected));
       });
     }
 
-    function toggleCatalogSortMenu(force) {
-      const wrap = document.getElementById("catalogSortWrap");
-      const trigger = document.getElementById("catalogSortTrigger");
+    function toggleCatalogStatusMenu(force) {
+      const wrap = document.getElementById("catalogStatusWrap");
+      const trigger = document.getElementById("catalogStatusTrigger");
       if (!wrap || !trigger) return;
       const open = typeof force === "boolean" ? force : !wrap.classList.contains("open");
       wrap.classList.toggle("open", open);
       trigger.setAttribute("aria-expanded", String(open));
     }
 
-    function selectCatalogSort(value) {
-      if (!["default", "newest", "priceAsc"].includes(value)) return;
-      productSort = value;
-      updateCatalogSortUi();
-      toggleCatalogSortMenu(false);
+    function selectCatalogStatus(value) {
+      if (!["all", "available", "discounted", "preorder"].includes(value)) return;
+      catalogStatusFilter = value;
+      updateCatalogStatusUi();
+      toggleCatalogStatusMenu(false);
       renderProducts();
     }
 
     function clearProductFilters() {
       activeCategory = "Tất cả";
       productSearch = "";
-      stockOnly = false;
-      productSort = "default";
+      catalogStatusFilter = "all";
       const search = document.getElementById("productSearch");
-      const stock = document.getElementById("stockOnly");
       if (search) search.value = "";
-      if (stock) stock.checked = false;
-      updateCatalogSortUi();
-      toggleCatalogSortMenu(false);
+      updateCatalogStatusUi();
+      toggleCatalogStatusMenu(false);
       renderCategories();
       renderMixPackBuilder();
       renderProducts();
@@ -3436,9 +3463,9 @@
         : visibleProducts.filter(p => p.category === activeCategory);
       const query = normalizeSearchText(productSearch);
       if (query) list = list.filter(p => productSearchText(p).includes(query));
-      if (stockOnly) list = list.filter(p => Math.max(0, Number(p.stock || 0) - getProductReservedReadyUnits(p.id)) > 0);
-      if (productSort === "newest") list = [...list].reverse();
-      if (productSort === "priceAsc") list = [...list].sort((a, b) => getProductDisplayPrice(a) - getProductDisplayPrice(b));
+      if (catalogStatusFilter === "available") list = list.filter(p => Math.max(0, Number(p.stock || 0) - getProductReservedReadyUnits(p.id)) > 0);
+      if (catalogStatusFilter === "discounted") list = list.filter(hasProductDiscount);
+      if (catalogStatusFilter === "preorder") list = list.filter(p => Math.max(0, Number(p.stock || 0) - getProductReservedReadyUnits(p.id)) <= 0);
       renderProductFilterSummary();
 
       const grid = document.getElementById("productGrid");
@@ -3532,7 +3559,7 @@
             <div class="buy-option-row">
               <div>
                 <div class="buy-option-label">Mua theo ${escapeHtml(p.packUnit || "gói")} (${p.packSize} ${escapeHtml(p.baseUnit)})</div>
-                <div class="buy-option-price">${formatVND(p.packPrice)}</div>
+                ${renderCatalogPrice(p, "pack")}
               </div>
               <div class="buy-option-controls">
                 <div class="catalog-qty-stepper" aria-label="Số lượng ${escapeHtml(p.packUnit || "gói")}">
@@ -3557,7 +3584,7 @@
             <div class="buy-option-row">
               <div>
                 <div class="buy-option-label">${unitLabelText}</div>
-                <div class="buy-option-price">${formatVND(p.unitPrice)}</div>
+                ${renderCatalogPrice(p, "unit")}
               </div>
               <div class="buy-option-controls">
                 <div class="catalog-qty-stepper" aria-label="Số lượng ${escapeHtml(p.baseUnit)}">
@@ -3575,7 +3602,7 @@
           <div class="product-card">
             ${galleryHtml}
             <div class="prod-top">
-              <div class="prod-title">${escapeHtml(p.name)}</div>
+              <div class="prod-title-row"><div class="prod-title">${escapeHtml(p.name)}</div>${hasProductDiscount(p) ? `<span class="product-sale-badge">-${getProductSalePercent(p)}%</span>` : ""}</div>
               <span class="stock-pill ${badgeClass}">${badgeText}</span>
             </div>
             ${formatSpecsHtml(p.specs)}
@@ -3750,7 +3777,7 @@
       const mode = isPack ? "pack" : "unit";
       const baseUnitsPerQty = mode === "pack" ? Number(p.packSize) : 1;
       const unitLabel = mode === "pack" ? (p.packUnit || "gói") : p.baseUnit;
-      const price = mode === "pack" ? Number(p.packPrice) : Number(p.unitPrice);
+      const price = getProductPriceMeta(p, mode).sale;
       const itemKey = `${p.id}__${mode}`;
 
       const existing = cart.find(c => c.key === itemKey);
@@ -3774,6 +3801,7 @@
       const hasLotShortage = hasTrackedLots && !fitsOneLot;
 
       if (existing) {
+        existing.price = price;
         existing.qty += qtyToAdd;
       } else {
         cart.push({
@@ -4036,20 +4064,22 @@
         if (freeUnits <= 0) return;
         const isItem = p.productType === "item";
         const hasPack = !isItem && Number(p.packPrice) > 0 && Number(p.packSize) > 1 && freeUnits >= Number(p.packSize);
-        if (Number(p.unitPrice) > 0 && Number(p.unitPrice) <= 40000) {
+        const unitSalePrice = getProductPriceMeta(p, "unit").sale;
+        const packSalePrice = getProductPriceMeta(p, "pack").sale;
+        if (unitSalePrice > 0 && unitSalePrice <= 40000) {
           smallUpsells.push({
             id: p.id,
             name: p.name,
             label: `1 ${p.baseUnit}`,
-            price: Number(p.unitPrice),
+            price: unitSalePrice,
             mode: "unit"
           });
-        } else if (hasPack && Number(p.packPrice) <= 40000) {
+        } else if (hasPack && packSalePrice <= 40000) {
           smallUpsells.push({
             id: p.id,
             name: p.name,
             label: `1 ${p.packUnit || "gói"}`,
-            price: Number(p.packPrice),
+            price: packSalePrice,
             mode: "pack"
           });
         }
@@ -4130,7 +4160,7 @@
           <div class="cart-item">
             <div style="flex:1; min-width:0;">
               <div style="font-weight:600; font-size:13.5px;">${escapeHtml(item.name)}</div>
-              <div style="font-size:12px; color:var(--text-muted);">${formatVND(item.price)} / ${escapeHtml(item.unitLabel)}</div>
+              <div style="font-size:12px; color:var(--text-muted);">${renderCartLinePrice(item)}</div>
               ${preorderTagHtml}
             </div>
             <div class="qty-box">
@@ -4989,28 +5019,26 @@
       chatHistory = [{ role: "model", text: WELCOME_MESSAGE }];
       appendBotMessage(WELCOME_MESSAGE);
       const search = document.getElementById("productSearch");
-      const stock = document.getElementById("stockOnly");
       if (search) search.addEventListener("input", () => { productSearch = search.value; renderProducts(); });
-      if (stock) stock.addEventListener("change", () => { stockOnly = stock.checked; renderProducts(); });
-      const sortTrigger = document.getElementById("catalogSortTrigger");
-      if (sortTrigger) sortTrigger.addEventListener("click", () => toggleCatalogSortMenu());
-      document.querySelectorAll(".catalog-sort-option").forEach(option => {
-        option.addEventListener("click", () => selectCatalogSort(option.dataset.sortValue));
+      const statusTrigger = document.getElementById("catalogStatusTrigger");
+      if (statusTrigger) statusTrigger.addEventListener("click", () => toggleCatalogStatusMenu());
+      document.querySelectorAll("#catalogStatusMenu .catalog-sort-option").forEach(option => {
+        option.addEventListener("click", () => selectCatalogStatus(option.dataset.filterValue));
       });
       document.addEventListener("click", event => {
-        const wrap = document.getElementById("catalogSortWrap");
-        if (wrap && !wrap.contains(event.target)) toggleCatalogSortMenu(false);
+        const wrap = document.getElementById("catalogStatusWrap");
+        if (wrap && !wrap.contains(event.target)) toggleCatalogStatusMenu(false);
         ["custPlatform", "custBackupPlatform"].forEach(id => {
           const channelWrap = document.getElementById(id + "Dropdown");
           if (channelWrap && !channelWrap.contains(event.target)) closeContactChannelDropdown(id);
         });
       });
       document.addEventListener("keydown", event => {
-        if (event.key === "Escape") { toggleCatalogSortMenu(false); closeBuyerGuide(); }
+        if (event.key === "Escape") { toggleCatalogStatusMenu(false); closeBuyerGuide(); }
         handleContactChannelDropdownKeydown(event);
         trapBuyerGuideFocus(event);
       });
-      updateCatalogSortUi();
+      updateCatalogStatusUi();
       // Không dựng danh mục từ localStorage; chờ dữ liệu mới từ máy chủ trước khi hiển thị hàng/tồn.
       loadProducts({ fresh: true });
       document.addEventListener("visibilitychange", () => {
@@ -5026,4 +5054,3 @@
   </script>
 </body>
 </html>
-
