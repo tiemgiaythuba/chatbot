@@ -3029,7 +3029,25 @@
       box.classList.add("open");
     }
 
+    const prodThumbIdx = {};
+    // Cập nhật tại chỗ: giữ nguyên phần tử cũ (ảnh, vị trí cuộn), chỉ sửa chỗ thay đổi.
+    function patchHtml(el, html) { const t = document.createElement("template"); t.innerHTML = html; morphNodes(el, t.content); }
+    function morphNodes(a, b) {
+      const olds = Array.from(a.childNodes), news = Array.from(b.childNodes);
+      news.forEach((y, i) => {
+        const x = olds[i];
+        if (!x) return a.appendChild(y);
+        if (x.nodeName !== y.nodeName || (x.nodeType === 1 && x.getAttribute("data-key") !== y.getAttribute("data-key"))) return a.replaceChild(y, x);
+        if (x.nodeType !== 1) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
+        Array.from(x.attributes).forEach(at => { if (!y.hasAttribute(at.name) && !(at.name === "style" && x.classList.contains("prod-main-image-btn"))) x.removeAttribute(at.name); });
+        Array.from(y.attributes).forEach(at => { if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value); });
+        morphNodes(x, y);
+      });
+      olds.slice(news.length).forEach(x => x.remove());
+    }
+
     function selectProdThumb(prodId, idx, url) {
+      prodThumbIdx[prodId] = idx;
       const mainImg = document.getElementById("mainImg_" + prodId);
       if (mainImg && url) mainImg.src = url;
       const thumbs = Array.from(document.querySelectorAll("[data-thumb-prod]"))
@@ -3396,7 +3414,7 @@
         `;
       }).join("");
 
-      box.innerHTML = `
+      patchHtml(box, `
         <div class="mix-card">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
             <div>
@@ -3423,7 +3441,7 @@
             </button>
           </div>
         </div>
-      `;
+      `);
     }
 
     function changeMixQty(prodId, delta) {
@@ -3581,7 +3599,7 @@
         return;
       }
 
-      grid.innerHTML = list.map((p, cardIdx) => {
+      patchHtml(grid, list.map((p, cardIdx) => {
         const isItem = p.productType === "item";
         const hasPack = !isItem && Number(p.packPrice) > 0 && Number(p.packSize) > 1;
         const hasUnit = Number(p.unitPrice) > 0;
@@ -3628,17 +3646,18 @@
         const loadingAttr = cardIdx < 2 ? 'fetchpriority="high"' : 'loading="lazy"';
 
         let galleryHtml = "";
+        const sel = Math.max(0, Math.min(prodThumbIdx[p.id] || 0, imgs.length - 1));
         if (imgs.length > 0) {
           const thumbsHtml = imgs.length > 1
             ? `<div class="prod-thumbs">${imgs.map((u, idx) => {
                 const safeUrl = escapeAttrJs(u);
-                return `<button type="button" class="prod-thumb-btn" data-thumb-prod="${escapeHtml(p.id)}" aria-label="Chọn ảnh ${idx + 1} của ${escapeHtml(p.name)}" aria-pressed="${idx === 0 ? 'true' : 'false'}" onclick="selectProdThumb('${safeId}', ${idx}, '${safeUrl}')"><img src="${escapeHtml(u)}" width="66" height="66" loading="lazy" decoding="async" class="prod-thumb ${idx === 0 ? 'active' : ''}" alt="" /></button>`;
+                return `<button type="button" class="prod-thumb-btn" data-thumb-prod="${escapeHtml(p.id)}" aria-label="Chọn ảnh ${idx + 1} của ${escapeHtml(p.name)}" aria-pressed="${idx === sel}" onclick="selectProdThumb('${safeId}', ${idx}, '${safeUrl}')"><img src="${escapeHtml(u)}" width="66" height="66" loading="lazy" decoding="async" class="prod-thumb ${idx === sel ? 'active' : ''}" alt="" /></button>`;
               }).join("")}</div>`
             : "";
           galleryHtml = `
             <div class="prod-gallery">
               <div class="prod-img-wrap">
-                <button type="button" class="prod-main-image-btn" aria-label="Phóng to ảnh ${escapeHtml(p.name)}" onclick="openLightbox(document.getElementById('mainImg_${safeId}').src)"><img id="mainImg_${escapeHtml(p.id)}" src="${escapeHtml(imgs[0])}" width="360" height="360" ${loadingAttr} decoding="async" class="prod-img" alt="${escapeHtml(p.name)}" onerror="this.parentElement.style.display='none'" /></button>
+                <button type="button" class="prod-main-image-btn" aria-label="Phóng to ảnh ${escapeHtml(p.name)}" onclick="openLightbox(document.getElementById('mainImg_${safeId}').src)"><img id="mainImg_${escapeHtml(p.id)}" src="${escapeHtml(imgs[sel])}" width="360" height="360" ${loadingAttr} decoding="async" class="prod-img" alt="${escapeHtml(p.name)}" onerror="this.parentElement.style.display='none'" /></button>
               </div>
               ${thumbsHtml}
             </div>
@@ -3677,7 +3696,7 @@
         }
 
         return `
-          <div class="product-card">
+          <div class="product-card" data-key="${escapeHtml(p.id)}">
             ${galleryHtml}
             <div class="prod-top">
               <div class="prod-title-row"><div class="prod-title">${escapeHtml(p.name)}</div>${hasProductDiscount(p) ? `<span class="product-sale-badge">-${getProductSalePercent(p)}%</span>` : ""}</div>
@@ -3689,7 +3708,7 @@
             <div class="prod-actions">${actionsHtml}</div>
           </div>
         `;
-      }).join("");
+      }).join(""));
     }
 
     function askPreorder(prodName) {
@@ -4226,7 +4245,7 @@
         total
       } = totals;
 
-      listEl.innerHTML = allocatedItems.map(item => {
+      patchHtml(listEl, allocatedItems.map(item => {
         const safeKey = escapeAttrJs(item.key);
         let preorderTagHtml = "";
         if (item.isPreorder) {
@@ -4248,7 +4267,7 @@
             </div>
           </div>
         `;
-      }).join("");
+      }).join(""));
 
       // Hiển thị hộp nhập mã Voucher riêng nếu tiệm đang bật
       if (voucherBox) {
