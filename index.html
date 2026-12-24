@@ -1598,6 +1598,30 @@
     .toast.show { opacity:1; visibility:visible; transform:translate(-50%,0); }
     @media (max-width:380px) { .toast { max-width:calc(100vw - 20px); font-size:12px; } }
   </style>
+<style id="theme-mau-giay">
+  /* Lớp giao diện mới: chỉ đổi hình thức. Xóa cả khối này để trở về giao diện cũ. */
+  :root {
+    --bg-outer:#E9E4DB; --bg-surface:#F7F5F0; --bg-card:#FFFFFF; --bg-soft:#EFEBE3; --border:#DED7CB;
+    --primary:#6B4A35; --primary-hover:#543A29; --accent:#3F5E4A; --accent-soft:#E7EEE8;
+    --text-main:#2B2420; --text-muted:#665B52; --radius-lg:14px; --radius-md:10px;
+    --shadow-sm:0 1px 3px rgba(43,36,32,.06); --shadow-md:0 8px 24px rgba(43,36,32,.12);
+  }
+  .header { background:#F7F5F0; box-shadow:none; }
+  .header .header-icon-btn { background:transparent; border-color:transparent; box-shadow:none; border-radius:10px; }
+  .header .header-icon-btn:hover { background:var(--bg-soft); border-color:transparent; }
+  .header .header-actions .cart-trigger { background:#B5482F; color:#fff; }
+  .product-card { padding:0 0 16px; overflow:hidden; border-radius:var(--radius-lg); background:#fff; }
+  .product-card > :not(.prod-gallery):not(.product-sale-badge) { margin-inline:16px; }
+  .product-card > .prod-gallery:first-child { margin:0; }
+  .product-card .prod-img-wrap { border-radius:0;
+    clip-path:polygon(0 0,100% 0,100% 97%,92% 98.4%,84% 97.2%,75% 99%,66% 97.4%,57% 99%,48% 97.6%,39% 99.2%,30% 97.3%,21% 98.8%,12% 97.4%,5% 98.8%,0 97.6%); }
+  .prod-title { font-family:'Lora',serif; letter-spacing:0; }
+  .stock-pill { border-radius:6px; }
+  .btn-order, .catalog-qty-btn { border-radius:10px; }
+  .btn-order, .catalog-qty-btn, .header-icon-btn { transition:transform .12s, background-color .2s; }
+  .btn-order:active, .catalog-qty-btn:active { transform:scale(.97); }
+  @media (prefers-reduced-motion:reduce) { .btn-order, .catalog-qty-btn, .header-icon-btn { transition:none; } }
+</style>
 </head>
 <body>
   <div class="app-shell">
