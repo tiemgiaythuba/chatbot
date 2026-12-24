@@ -1644,6 +1644,64 @@
   .product-card .prod-img-wrap::after { content:"Giữ để soi thớ giấy"; position:absolute; left:10px; bottom:18px; padding:4px 9px; border-radius:6px; background:rgba(43,36,32,.72); color:#fff; font-size:12px; pointer-events:none; }
   .mg-lens { position:fixed; z-index:9999; width:180px; height:180px; border-radius:50%; border:3px solid #fff; box-shadow:0 10px 30px rgba(43,36,32,.35); background-color:#F7F5F0; background-repeat:no-repeat; pointer-events:none; }
 </style>
+<style id="theme-nhe">
+  .app-shell { background:linear-gradient(180deg,#FCFAF6,#F4EFE6); }
+  .header { background:rgba(252,250,246,.92); border-bottom:0; }
+  .more { position:relative; }
+  #moreBtn { font-size:22px; }
+  .more-menu { position:absolute; right:0; top:calc(100% + 8px); width:210px; padding:6px; background:#FFFDF9; border-radius:14px; box-shadow:0 12px 32px rgba(43,36,32,.14); z-index:40; }
+  .more-menu button { display:block; width:100%; min-height:44px; padding:0 12px; border:0; border-radius:10px; background:none; text-align:left; font:inherit; font-size:14px; color:var(--text-main); cursor:pointer; }
+  .more-menu button:hover { background:var(--bg-soft); }
+  .more-menu[hidden] { display:none; }
+  .promo-banner { background:linear-gradient(100deg,#F1E9D9,#EDF0E6); }
+  .product-card { border:0; border-radius:20px; background:linear-gradient(180deg,#FFF 65%,#FBF7F0); box-shadow:0 6px 24px rgba(107,74,53,.08); }
+  .product-card .prod-gallery { flex-direction:row; }
+  .product-card .prod-thumbs { order:0; flex-direction:column; width:56px; padding:8px 8px 0 0; overflow:hidden auto; }
+  .product-card .prod-thumb { width:48px; height:48px; }
+  .product-card .prod-top { flex-direction:column; gap:6px; }
+  .prod-actions { gap:10px; margin-top:auto; padding-top:8px; }
+  .buy-modes { display:flex; gap:4px; padding:4px; border-radius:14px; background:#F3EEE5; }
+  .buy-mode { flex:1; min-width:0; padding:8px 10px; border:0; border-radius:11px; background:transparent; font:inherit; font-size:12px; color:var(--text-muted); text-align:left; cursor:pointer; }
+  .buy-mode[aria-pressed="true"] { background:#FFF; color:var(--text-main); box-shadow:0 2px 8px rgba(107,74,53,.12); }
+  .buy-line { display:flex; gap:8px; align-items:stretch; }
+  .buy-line .catalog-qty-stepper { gap:2px; border:0; border-radius:12px; background:#F3EEE5; }
+  .buy-line .catalog-qty-btn { width:32px; height:38px; background:transparent; }
+  .btn-order.buy-add { flex:1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 8px; min-height:44px; padding:8px 14px; border-radius:12px; font-size:13px; background:linear-gradient(135deg,#80593F,#5E3F2C); }
+  .floating-cat-btn { width:50px; height:50px; background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(243,236,224,.95)); }
+  .floating-cat-wrap { width:50px; height:50px; }
+</style>
+<style id="theme-kinh">
+  :root { --ease:cubic-bezier(.22,1,.36,1);
+    --glass:linear-gradient(90deg,rgba(255,255,255,.45),rgba(240,230,215,.9),rgba(255,255,255,.45));
+    --brown:linear-gradient(90deg,#8A644A,#603F2B,#8A644A);
+    --shine:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(107,74,53,.12); }
+  /* Nút tròn / viên thuốc */
+  .header .header-icon-btn, .catalog-refresh-btn, .catalog-qty-btn, .qty-btn, .mix-step-btn, .close-btn, .send-btn { border-radius:50%; }
+  .btn-order, .btn-add-mini, .buy-modes, .buy-mode, .catalog-qty-stepper, .catalog-sort-trigger, .catalog-search, .submit-order-btn, .order-confirm-cta, .social-btn, .feedback-cart-btn, .buyer-guide-actions button, .more-menu button { border-radius:999px; }
+  .buy-line .catalog-qty-btn { width:36px; height:36px; align-self:center; }
+  /* Kính: trong nhẹ cho nút và khung */
+  .header .header-icon-btn:not(.cart-trigger), .catalog-refresh-btn, .catalog-sort-trigger, .catalog-search, .cat-pill:not(.active), .chip, .buy-modes, .buy-line .catalog-qty-stepper, .btn-order.secondary {
+    background:var(--glass); border:1px solid rgba(255,255,255,.85); box-shadow:var(--shine); }
+  .buy-mode[aria-pressed="true"] { background:rgba(255,255,255,.92); box-shadow:var(--shine); }
+  /* Kính mờ: chỉ cho phần nổi trên nội dung */
+  .header, .more-menu, .floating-cat-btn, .floating-cat-menu, .drawer-panel, .buyer-guide, .toast {
+    background:linear-gradient(90deg,rgba(255,253,249,.68),rgba(247,240,229,.86),rgba(255,253,249,.68));
+    -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5); }
+  .drawer-panel, .buyer-guide { background-color:rgba(251,248,242,.8); }
+  /* Gradient một màu: đậm ở giữa, nhạt dần hai bên */
+  .btn-order:not(.secondary), .btn-order.buy-add, .cat-pill.active, .submit-order-btn, .send-btn { background:var(--brown); border-color:transparent; color:#fff; }
+  .header .header-actions .cart-trigger { background:linear-gradient(90deg,#BD5A40,#9F3A23,#BD5A40); box-shadow:var(--shine); }
+  .promo-banner { justify-content:center; text-align:center; border-radius:999px; padding:10px 18px; background:linear-gradient(90deg,rgba(236,225,205,.15),#ECE1CD,rgba(236,225,205,.15)); }
+  .promo-banner > span:empty { display:none; }
+  .product-card { background:#FFFDF9; }
+  /* Chuyển động */
+  button, a, .catalog-search { transition:transform .35s var(--ease), box-shadow .35s var(--ease), filter .25s, background-color .25s, color .25s; }
+  button:not(:disabled):active { transform:scale(.95); }
+  @media (hover:hover) { .btn-order:hover, .header-icon-btn:hover, .cat-pill:hover { filter:brightness(1.05); transform:translateY(-1px); } }
+  .more-menu:not([hidden]) { animation:menu-in .3s var(--ease); }
+  @keyframes menu-in { from { opacity:0; transform:translateY(-6px) scale(.96); } }
+  @media (prefers-reduced-motion:reduce) { button, a, .catalog-search { transition:none; } .more-menu { animation:none; } }
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -1657,20 +1715,21 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="header-icon-btn header-help-btn" id="buyerGuideInfoBtn" onclick="openBuyerGuide(this)" title="Hướng dẫn mua hàng" aria-label="Mở hướng dẫn mua hàng" aria-haspopup="dialog" aria-expanded="false" aria-controls="buyerGuideBackdrop">?</button>
         <button type="button" class="header-icon-btn" id="aiToggleBtn" onclick="toggleAiChat()" title="Mở tư vấn AI" aria-label="Mở tư vấn AI">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>
-        </button>
-        <button type="button" class="header-icon-btn" id="orderLookupHeaderBtn" onclick="openLookupOrderModal()" title="Tra cứu đơn hàng" aria-label="Tra cứu đơn hàng">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-        </button>
-        <button type="button" class="header-icon-btn feedback-trigger" id="feedbackHeaderBtn" onclick="openFeedbackPanel()" title="Đánh giá khách hàng" aria-label="Xem đánh giá khách hàng">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"></path></svg>
         </button>
         <button type="button" class="header-icon-btn cart-trigger" onclick="openCart()" title="Mở giỏ hàng" aria-label="Mở giỏ hàng">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 13H3L4 7Z"></path><path d="M8 7a4 4 0 0 1 8 0"></path></svg>
           <span class="cart-badge" id="cartBadge">0</span>
         </button>
+      <div class="more">
+          <button type="button" class="header-icon-btn" id="moreBtn" aria-label="Thêm tùy chọn" aria-expanded="false" aria-controls="moreMenu">⋯</button>
+          <div class="more-menu" id="moreMenu" hidden>
+            <button type="button" id="orderLookupHeaderBtn" onclick="openLookupOrderModal()">Tra cứu đơn hàng</button>
+            <button type="button" id="feedbackHeaderBtn" onclick="openFeedbackPanel()">Đánh giá của khách</button>
+            <button type="button" id="buyerGuideInfoBtn" onclick="openBuyerGuide(document.getElementById('moreBtn'))" aria-haspopup="dialog" aria-controls="buyerGuideBackdrop">Hướng dẫn mua hàng</button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -1718,7 +1777,7 @@
         </div>
         <div class="cat-filter" id="catFilter"></div>
         <div class="catalog-tools">
-          <label class="catalog-search-wrap" for="productSearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="productSearch" class="catalog-search" type="search" placeholder="Tìm theo tên, kích thước, màu, chủ đề hoặc công dụng" autocomplete="off" /></label>
+          <label class="catalog-search-wrap" for="productSearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="productSearch" class="catalog-search" type="search" placeholder="Tìm tên, khổ, màu…" autocomplete="off" /></label>
           <div class="catalog-actions">
           <div class="catalog-sort-wrap catalog-sort" id="catalogStatusWrap">
             <button type="button" class="catalog-sort-trigger" id="catalogStatusTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="catalogStatusMenu">
@@ -1765,7 +1824,7 @@
         <li class="buyer-guide-step"><span class="buyer-guide-num">2</span><div><strong>Chọn số lượng và thêm giỏ</strong><p>Chọn số lượng cần mua, rồi bấm nút thêm vào giỏ trên thẻ sản phẩm.</p></div></li>
         <li class="buyer-guide-step"><span class="buyer-guide-num">3</span><div><strong>Kiểm tra giỏ và đặt hàng</strong><p>Bấm “Giỏ hàng”, kiểm tra sản phẩm, nhập thông tin nhận hàng và chọn COD hoặc chuyển khoản trước khi xác nhận.</p></div></li>
       </ol>
-      <p class="buyer-guide-tools-title">Các nút trên thanh đầu trang</p>
+      <p class="buyer-guide-tools-title">Đầu trang có Trợ lý và Giỏ hàng, các mục khác nằm trong nút ⋯</p>
       <div class="buyer-guide-tools" aria-label="Chức năng các nút trên thanh đầu trang">
         <div class="buyer-guide-tool"><span class="buyer-guide-tool-icon help" aria-hidden="true">?</span><span><strong>Hướng dẫn</strong></span></div>
         <div class="buyer-guide-tool"><span class="buyer-guide-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></span><span><strong>Trợ lý Thứ Ba</strong></span></div>
@@ -2018,6 +2077,8 @@
     let catalogStatusFilter = "all";
     let mixDraft = {};
     let catalogQty = {};
+    let catalogMode = {};
+    function setCatalogMode(id, mode) { catalogMode[id] = mode; renderProducts(); }
     let bankConfig = { bankId: "", accountNo: "", accountName: "" };
     let shipConfig = {
       customerShipFee: 15000,
@@ -3595,53 +3656,24 @@
           : "";
 
         let actionsHtml = "";
-        if (hasPack) {
-          const packQty = getCatalogQty(p.id, "pack");
-          const packPreorderMode = readyStock < packQty * Number(p.packSize);
-          const packBtnLabel = packPreorderMode
-            ? `Thêm ${packQty} ${escapeHtml(p.packUnit || "gói")} — đặt trước`
-            : `Thêm ${packQty} ${escapeHtml(p.packUnit || "gói")}`;
-          actionsHtml += `
-            <div class="buy-option-row">
-              <div>
-                <div class="buy-option-label">Mua theo ${escapeHtml(p.packUnit || "gói")} (${p.packSize} ${escapeHtml(p.baseUnit)})</div>
-                ${renderCatalogPrice(p, "pack")}
+        const modes = [hasPack && "pack", hasUnit && "unit"].filter(Boolean);
+        if (modes.length) {
+          const mode = modes.includes(catalogMode[p.id]) ? catalogMode[p.id] : modes[0];
+          const unitName = m => m === "pack" ? (p.packUnit || "gói") : p.baseUnit;
+          const qty = getCatalogQty(p.id, mode);
+          const need = qty * (mode === "pack" ? Number(p.packSize) : 1);
+          const total = getProductPriceMeta(p, mode).sale * qty;
+          const options = modes.map(m => `<button type="button" class="buy-mode" aria-pressed="${m === mode}" onclick="setCatalogMode('${safeId}','${m}')"><span>${m === "pack" ? `${escapeHtml(unitName(m))} ${p.packSize} ${escapeHtml(p.baseUnit)}` : `Lẻ từng ${escapeHtml(p.baseUnit)}`}</span>${renderCatalogPrice(p, m)}</button>`).join("");
+          actionsHtml = `
+            <div class="buy-modes" role="group" aria-label="Quy cách mua">${options}</div>
+            <div class="buy-line">
+              <div class="catalog-qty-stepper">
+                <button type="button" class="catalog-qty-btn" onclick="changeCatalogQty('${safeId}','${mode}',-1)" aria-label="Giảm số lượng">−</button>
+                <span class="catalog-qty-value">${qty}</span>
+                <button type="button" class="catalog-qty-btn" onclick="changeCatalogQty('${safeId}','${mode}',1)" aria-label="Tăng số lượng">+</button>
               </div>
-              <div class="buy-option-controls">
-                <div class="catalog-qty-stepper" aria-label="Số lượng ${escapeHtml(p.packUnit || "gói")}">
-                  <button type="button" class="catalog-qty-btn" onclick="changeCatalogQty('${safeId}', 'pack', -1)" aria-label="Giảm số lượng">−</button>
-                  <span class="catalog-qty-value">${packQty}</span>
-                  <button type="button" class="catalog-qty-btn" onclick="changeCatalogQty('${safeId}', 'pack', 1)" aria-label="Tăng số lượng">+</button>
-                </div>
-                <button class="btn-order" onclick="addSelectedToCart('${safeId}', 'pack')">${packBtnLabel}</button>
-              </div>
-            </div>
-          `;
-        }
-        if (hasUnit) {
-          const unitLabelText = isItem
-            ? `Giá bán / 1 ${escapeHtml(p.baseUnit)}`
-            : `Mua lẻ từng ${escapeHtml(p.baseUnit)}`;
-          const unitQty = getCatalogQty(p.id, "unit");
-          const addBtnText = readyStock < unitQty
-            ? `Thêm ${unitQty} ${escapeHtml(p.baseUnit)} — đặt trước`
-            : `Thêm ${unitQty} ${escapeHtml(p.baseUnit)}`;
-          actionsHtml += `
-            <div class="buy-option-row">
-              <div>
-                <div class="buy-option-label">${unitLabelText}</div>
-                ${renderCatalogPrice(p, "unit")}
-              </div>
-              <div class="buy-option-controls">
-                <div class="catalog-qty-stepper" aria-label="Số lượng ${escapeHtml(p.baseUnit)}">
-                  <button type="button" class="catalog-qty-btn" onclick="changeCatalogQty('${safeId}', 'unit', -1)" aria-label="Giảm số lượng">−</button>
-                  <span class="catalog-qty-value">${unitQty}</span>
-                  <button type="button" class="catalog-qty-btn" onclick="changeCatalogQty('${safeId}', 'unit', 1)" aria-label="Tăng số lượng">+</button>
-                </div>
-                <button class="btn-order ${hasPack ? 'secondary' : ''}" onclick="addSelectedToCart('${safeId}', 'unit')">${addBtnText}</button>
-              </div>
-            </div>
-          `;
+              <button type="button" class="btn-order buy-add" onclick="addSelectedToCart('${safeId}','${mode}')"><span>${readyStock < need ? "Đặt trước" : "Thêm"} ${qty} ${escapeHtml(unitName(mode))}</span><span>${formatVND(total)}</span></button>
+            </div>`;
         }
 
         return `
@@ -5190,6 +5222,14 @@
     document.addEventListener("touchmove", e => { if (lens) e.preventDefault(); }, { passive: false });
     document.addEventListener("click", e => { if (Date.now() < swallowUntil && e.target.closest(".product-card")) { e.preventDefault(); e.stopPropagation(); swallowUntil = 0; } }, true);
     document.addEventListener("contextmenu", e => { if (e.target.closest(".product-card .prod-img")) e.preventDefault(); });
+  })();
+</script>
+<script>
+  (() => {
+    const btn = document.getElementById("moreBtn"), menu = document.getElementById("moreMenu");
+    const set = open => { menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
+    document.addEventListener("click", e => set(btn.contains(e.target) && menu.hidden));
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { set(false); btn.focus(); } });
   })();
 </script>
 </body>
