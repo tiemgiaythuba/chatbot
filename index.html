@@ -1621,6 +1621,28 @@
   .btn-order, .catalog-qty-btn, .header-icon-btn { transition:transform .12s, background-color .2s; }
   .btn-order:active, .catalog-qty-btn:active { transform:scale(.97); }
   @media (prefers-reduced-motion:reduce) { .btn-order, .catalog-qty-btn, .header-icon-btn { transition:none; } }
+  /* Đầu trang trên điện thoại: bỏ dòng phụ, tên tiệm được xuống 2 dòng thay vì bị cắt. */
+  @media (max-width:600px) {
+    .header .brand-sub { display:none; }
+    .header .brand-title { font-size:15px; line-height:1.15; white-space:normal; overflow:visible; text-overflow:clip; }
+  }
+  /* Chuyển động: chỉ trả lời thao tác của khách. */
+  @keyframes mg-up { from { transform:translateY(48px); opacity:0; } }
+  @keyframes mg-bump { 35% { transform:scale(1.28) rotate(-8deg); } 70% { transform:scale(.94) rotate(4deg); } }
+  @keyframes mg-photo { from { opacity:0; transform:scale(1.08); } }
+  .drawer-backdrop.open > :first-child, .modal-backdrop.open > :first-child { animation:mg-up .34s cubic-bezier(.2,.8,.2,1); }
+  .cart-trigger.mg-bump { animation:mg-bump .5s ease; }
+  .product-card .prod-img { animation:mg-photo .6s ease-out; transition:transform .5s cubic-bezier(.2,.8,.2,1); }
+  .product-card:active .prod-img { transform:scale(1.035); }
+  .mg-fly { position:fixed; z-index:9999; width:22px; height:26px; background:#FBF9F4; border:1px solid #B5482F; pointer-events:none;
+    clip-path:polygon(0 0,100% 0,100% 90%,75% 100%,50% 90%,25% 100%,0 90%); }
+  @media (prefers-reduced-motion:reduce) {
+    .drawer-backdrop.open > :first-child, .modal-backdrop.open > :first-child, .cart-trigger.mg-bump, .product-card .prod-img { animation:none; transition:none; }
+  }
+  .product-card .prod-img { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+  .product-card .prod-img-wrap { position:relative; }
+  .product-card .prod-img-wrap::after { content:"Giữ để soi thớ giấy"; position:absolute; left:10px; bottom:18px; padding:4px 9px; border-radius:6px; background:rgba(43,36,32,.72); color:#fff; font-size:12px; pointer-events:none; }
+  .mg-lens { position:fixed; z-index:9999; width:180px; height:180px; border-radius:50%; border:3px solid #fff; box-shadow:0 10px 30px rgba(43,36,32,.35); background-color:#F7F5F0; background-repeat:no-repeat; pointer-events:none; }
 </style>
 </head>
 <body>
@@ -5102,6 +5124,72 @@
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       }
     });
+  })();
+</script>
+<script id="theme-mau-giay-motion">
+  // Mẩu giấy bay về giỏ khi số món tăng. Chỉ quan sát, không đụng tới logic giỏ hàng.
+  (() => {
+    const badge = document.getElementById("cartBadge");
+    if (!badge || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let origin = null, last = Number(badge.textContent) || 0;
+    document.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { const r = b.getBoundingClientRect(); origin = { x: r.left + r.width / 2, y: r.top + r.height / 2, at: Date.now() }; } }, true);
+    new MutationObserver(() => {
+      const now = Number(badge.textContent) || 0, grew = now > last; last = now;
+      const cart = badge.closest(".cart-trigger");
+      if (!grew || !cart || !origin || Date.now() - origin.at > 1000) return;
+      const to = cart.getBoundingClientRect(), dot = document.createElement("span");
+      dot.className = "mg-fly"; dot.style.left = origin.x - 11 + "px"; dot.style.top = origin.y - 13 + "px";
+      document.body.appendChild(dot);
+      const dx = to.left + to.width / 2 - origin.x, dy = to.top + to.height / 2 - origin.y;
+      dot.animate([{ transform: "translate(0,0) rotate(0)" }, { transform: `translate(${dx * .4}px,${dy * .75}px) rotate(120deg)`, offset: .55 }, { transform: `translate(${dx}px,${dy}px) rotate(260deg) scale(.4)` }], { duration: 650, easing: "cubic-bezier(.3,.6,.4,1)" })
+        .onfinish = () => { dot.remove(); cart.classList.remove("mg-bump"); void cart.offsetWidth; cart.classList.add("mg-bump"); };
+    }).observe(badge, { childList: true, characterData: true, subtree: true });
+  })();
+</script>
+<script id="theme-mau-giay-lens">
+  // Soi thớ giấy: giữ trên ảnh sản phẩm khoảng 0,35 giây rồi rê ngón tay.
+  (() => {
+    const ZOOM = 2.8, SIZE = 180;
+    let img = null, lens = null, timer = null, start = null, swallowUntil = 0;
+    const paint = (x, y) => {
+      const r = img.getBoundingClientRect();
+      const nw = img.naturalWidth, nh = img.naturalHeight;
+      const fit = getComputedStyle(img).objectFit === "contain" ? Math.min(r.width / nw, r.height / nh) : Math.max(r.width / nw, r.height / nh);
+      const w = nw * fit, h = nh * fit;
+      const px = Math.min(Math.max(x - r.left, 0), r.width) + (w - r.width) / 2;
+      const py = Math.min(Math.max(y - r.top, 0), r.height) + (h - r.height) / 2;
+      lens.style.left = Math.min(Math.max(x - SIZE / 2, 8), innerWidth - SIZE - 8) + "px";
+      lens.style.top = (y - SIZE - 36 > 8 ? y - SIZE - 36 : y + 48) + "px";
+      lens.style.backgroundSize = `${w * ZOOM}px ${h * ZOOM}px`;
+      lens.style.backgroundPosition = `${SIZE / 2 - px * ZOOM}px ${SIZE / 2 - py * ZOOM}px`;
+    };
+    const stop = () => {
+      clearTimeout(timer); timer = null;
+      if (lens) { lens.remove(); lens = null; swallowUntil = Date.now() + 500; }
+      img = null;
+    };
+    document.addEventListener("pointerdown", e => {
+      const target = e.target.closest(".product-card .prod-img");
+      if (!target || !target.naturalWidth || e.button > 0) return;
+      stop(); img = target; start = { x: e.clientX, y: e.clientY };
+      timer = setTimeout(() => {
+        lens = document.createElement("div");
+        lens.className = "mg-lens"; lens.setAttribute("aria-hidden", "true");
+        lens.style.backgroundImage = `url(${JSON.stringify(img.currentSrc || img.src)})`;
+        document.body.appendChild(lens); paint(start.x, start.y);
+      }, 350);
+    });
+    document.addEventListener("pointermove", e => {
+      if (!img) return;
+      if (lens) paint(e.clientX, e.clientY);
+      else if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) stop();
+    });
+    document.addEventListener("pointerup", stop);
+    document.addEventListener("pointercancel", stop);
+    // Khi đang soi thì giữ trang đứng yên và không mở ảnh lớn lúc thả tay.
+    document.addEventListener("touchmove", e => { if (lens) e.preventDefault(); }, { passive: false });
+    document.addEventListener("click", e => { if (Date.now() < swallowUntil && e.target.closest(".product-card")) { e.preventDefault(); e.stopPropagation(); swallowUntil = 0; } }, true);
+    document.addEventListener("contextmenu", e => { if (e.target.closest(".product-card .prod-img")) e.preventDefault(); });
   })();
 </script>
 </body>
