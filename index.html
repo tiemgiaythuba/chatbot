@@ -3254,6 +3254,13 @@
         if (!res.ok) throw new Error(`Máy chủ phản hồi HTTP ${res.status}`);
         if (data.ok && Array.isArray(data.products)) {
           products = data.products;
+      // Ảnh của mẻ còn nhiều nhất đứng đầu, ảnh mặc định xếp sau.
+      (products || []).forEach(p => {
+        if (!p.lotImageUrl) return;
+        const base = Array.isArray(p.imageUrls) && p.imageUrls.length ? p.imageUrls : String(p.imageUrl || "").split(/[\n,]+/);
+        p.imageUrls = [...new Set([p.lotImageUrl, ...base].map(u => String(u || "").trim()).filter(Boolean))];
+        p.imageUrl = p.imageUrls.join("\n");
+      });
           catalogLastFetchedAt = Date.now();
           feedbackLoadFailed = false;
           publishedFeedbacks = Array.isArray(data.feedbacks)
