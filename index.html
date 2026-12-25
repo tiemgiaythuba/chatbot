@@ -1671,36 +1671,45 @@
   .floating-cat-wrap { width:50px; height:50px; }
 </style>
 <style id="theme-kinh">
-  :root { --ease:cubic-bezier(.22,1,.36,1);
-    --glass:linear-gradient(90deg,rgba(255,255,255,.45),rgba(240,230,215,.9),rgba(255,255,255,.45));
-    --brown:linear-gradient(90deg,#8A644A,#603F2B,#8A644A);
-    --shine:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(107,74,53,.12); }
-  /* Nút tròn / viên thuốc */
-  .header .header-icon-btn, .catalog-refresh-btn, .catalog-qty-btn, .qty-btn, .mix-step-btn, .close-btn, .send-btn { border-radius:50%; }
-  .btn-order, .btn-add-mini, .buy-modes, .buy-mode, .catalog-qty-stepper, .catalog-sort-trigger, .catalog-search, .submit-order-btn, .order-confirm-cta, .social-btn, .feedback-cart-btn, .buyer-guide-actions button, .more-menu button { border-radius:999px; }
-  .buy-line .catalog-qty-btn { width:36px; height:36px; align-self:center; }
-  /* Kính: trong nhẹ cho nút và khung */
-  .header .header-icon-btn:not(.cart-trigger), .catalog-refresh-btn, .catalog-sort-trigger, .catalog-search, .cat-pill:not(.active), .chip, .buy-modes, .buy-line .catalog-qty-stepper, .btn-order.secondary {
-    background:var(--glass); border:1px solid rgba(255,255,255,.85); box-shadow:var(--shine); }
-  .buy-mode[aria-pressed="true"] { background:rgba(255,255,255,.92); box-shadow:var(--shine); }
-  /* Kính mờ: chỉ cho phần nổi trên nội dung */
-  .header, .more-menu, .floating-cat-btn, .floating-cat-menu, .drawer-panel, .buyer-guide, .toast {
-    background:linear-gradient(90deg,rgba(255,253,249,.68),rgba(247,240,229,.86),rgba(255,253,249,.68));
-    -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5); }
-  .drawer-panel, .buyer-guide { background-color:rgba(251,248,242,.8); }
-  /* Gradient một màu: đậm ở giữa, nhạt dần hai bên */
-  .btn-order:not(.secondary), .btn-order.buy-add, .cat-pill.active, .submit-order-btn, .send-btn { background:var(--brown); border-color:transparent; color:#fff; }
-  .header .header-actions .cart-trigger { background:linear-gradient(90deg,#BD5A40,#9F3A23,#BD5A40); box-shadow:var(--shine); }
-  .promo-banner { justify-content:center; text-align:center; border-radius:999px; padding:10px 18px; background:linear-gradient(90deg,rgba(236,225,205,.15),#ECE1CD,rgba(236,225,205,.15)); }
+  :root { --son:#B5482F; --son-d:#9A3822; --ink:#2B2420; --ease:cubic-bezier(.22,1,.36,1);
+    --glass:rgba(255,252,247,.46); --blur:blur(7px) saturate(1.8); --rim:1px solid rgba(255,255,255,.9);
+    --halo:inset 1px 1px 1px rgba(255,255,255,.95),inset -1px -1px 1px rgba(255,255,255,.45),0 3px 10px rgba(72,45,32,.10);
+    --halo-son:inset 1px 1px 1px rgba(255,255,255,.55),inset -1px -1px 1px rgba(255,255,255,.22),0 4px 12px rgba(154,56,34,.22);
+    --edge:linear-gradient(135deg,#fff 0%,rgba(255,255,255,.2) 35%,rgba(150,120,100,.16) 65%,rgba(255,255,255,.95) 100%);
+    --edge-son:linear-gradient(135deg,rgba(255,235,228,.95) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,.06) 65%,rgba(255,220,208,.75) 100%); }
+  html body { background:radial-gradient(60% 40% at 0% 0%,#F6DDD2 0,transparent 70%),radial-gradient(55% 40% at 100% 35%,#F3E7CF 0,transparent 70%),#F8F4EE; background-attachment:fixed; }
+  button, a { transition:transform .3s var(--ease), box-shadow .3s var(--ease), background-color .2s, color .2s; }
+  button:not(:disabled):active { transform:scale(.94); }
+  :focus-visible { outline:2px solid var(--son); outline-offset:3px; }
+  @keyframes veil-in { from { opacity:0; } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; } }
+  .app-shell { background:transparent; }
+  .header { background:transparent; border:0; box-shadow:none; }
+  .header::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border:var(--rim); border-width:0 0 1px; }
+  .drawer-backdrop, .buyer-guide-backdrop, .modal-backdrop { background:rgba(43,30,24,.16); -webkit-backdrop-filter:none; backdrop-filter:none; animation:none; }
+  .drawer-panel, .buyer-guide, .more-menu, .floating-cat-menu { background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border:var(--rim); }
+  .toast { background:rgba(43,36,32,.82); color:#fff; -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border-radius:999px; }
+  .product-card { background:var(--glass); border:var(--rim); border-radius:24px; box-shadow:0 10px 32px rgba(107,60,45,.10); }
+  .prod-title { font-size:17px; }
+  .btn-order, .submit-order-btn, .order-confirm-cta, .social-btn, .feedback-cart-btn, .buyer-guide-actions button, .more-menu button, .btn-add-mini, .catalog-search, .catalog-sort-trigger, .cat-pill, .chip, .buy-modes, .buy-mode, .catalog-qty-stepper, .promo-banner { border-radius:999px; }
+  .header .header-icon-btn, .catalog-refresh-btn, .catalog-qty-btn, .qty-btn, .mix-step-btn, .close-btn, .send-btn, .floating-cat-btn { border-radius:50%; }
+  .header .header-icon-btn, .catalog-refresh-btn, .catalog-qty-btn, .qty-btn, .mix-step-btn, .close-btn, .floating-cat-btn, .cat-pill, .chip, .btn-order.secondary, .catalog-sort-trigger, .catalog-search { background:linear-gradient(rgba(255,253,250,.55),rgba(255,253,250,.55)) padding-box,var(--edge) border-box; border:1px solid transparent; box-shadow:var(--halo); color:var(--ink); -webkit-backdrop-filter:blur(14px) saturate(1.7); backdrop-filter:blur(14px) saturate(1.7); }
+  .btn-order:not(.secondary), .btn-order.buy-add, .submit-order-btn, .send-btn, .cat-pill.active, .header .header-actions .cart-trigger { background:linear-gradient(rgba(181,72,47,.86),rgba(181,72,47,.86)) padding-box,var(--edge-son) border-box; border:1px solid transparent; box-shadow:var(--halo-son); color:#fff; -webkit-backdrop-filter:blur(14px) saturate(1.7); backdrop-filter:blur(14px) saturate(1.7); }
+  .buy-modes, .buy-line .catalog-qty-stepper { background:rgba(181,72,47,.07); border:var(--rim); box-shadow:none; }
+  .buy-mode[aria-pressed="true"] { background:#fff; box-shadow:var(--halo); color:var(--son-d); -webkit-backdrop-filter:blur(14px) saturate(1.7); backdrop-filter:blur(14px) saturate(1.7); }
+  .buy-line .catalog-qty-btn { width:34px; height:34px; align-self:center; }
+  .header-actions { gap:10px; }
+  .promo-banner { justify-content:center; text-align:center; padding:10px 18px; background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border:var(--rim); }
   .promo-banner > span:empty { display:none; }
-  .product-card { background:#FFFDF9; }
-  /* Chuyển động */
-  button, a, .catalog-search { transition:transform .35s var(--ease), box-shadow .35s var(--ease), filter .25s, background-color .25s, color .25s; }
-  button:not(:disabled):active { transform:scale(.95); }
-  @media (hover:hover) { .btn-order:hover, .header-icon-btn:hover, .cat-pill:hover { filter:brightness(1.05); transform:translateY(-1px); } }
-  .more-menu:not([hidden]) { animation:menu-in .3s var(--ease); }
-  @keyframes menu-in { from { opacity:0; transform:translateY(-6px) scale(.96); } }
-  @media (prefers-reduced-motion:reduce) { button, a, .catalog-search { transition:none; } .more-menu { animation:none; } }
+  @media (hover:hover) { .btn-order:hover, .header-icon-btn:hover, .cat-pill:hover { transform:translateY(-2px); filter:brightness(1.05); } }
+  .more-menu:not([hidden]) { animation:veil-in .25s var(--ease); }
+  :root { --primary:#B5482F; --primary-hover:#9A3822; }
+  /* Header không được lọc nền, nếu không menu bên trong sẽ mất hiệu ứng kính */
+  .header { -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; }
+  .more-menu { top:calc(100% + 18px); box-shadow:0 12px 32px rgba(43,36,32,.14); }
+  /* Lớp phủ không được có opacity động, nếu không tấm kính bên trong sẽ không mờ được nền */
+  .buyer-guide-backdrop.open { animation:none; opacity:1; }
+  .drawer-panel .drawer-header { background:transparent; }
 </style>
 </head>
 <body>
