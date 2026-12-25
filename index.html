@@ -1735,6 +1735,48 @@
   .buy-line .catalog-qty-stepper { padding:0 4px; min-height:44px; }
   .btn-order.buy-add { padding-left:20px; padding-right:20px; }
 </style>
+<style id="theme-surfaces">
+  :root { --fill:rgba(255,255,255,.55); --line:rgba(120,90,70,.13); --lift:0 4px 16px rgba(107,60,45,.08); }
+  /* Thẻ nội dung: cùng một mặt kính, viền sáng, bo 18px */
+  .msg-row.bot .msg-bubble, .lookup-card, .feedback-card, .buyer-guide-step, .buyer-guide-tool,
+  #freeshipProgressBox > div, #cartSummaryBox [style*="background:var(--bg-surface)"] { background:var(--fill) !important; border:1px solid #fff !important; box-shadow:var(--lift); border-radius:18px !important; }
+  .msg-row.bot .msg-bubble { border-bottom-left-radius:6px !important; }
+  .msg-row.user .msg-bubble { background:var(--son); border-bottom-right-radius:6px; }
+  #freeshipProgressBox [style*="background:var(--bg-surface)"] { background:var(--fill) !important; border-color:#fff !important; border-radius:14px !important; }
+  /* Thanh chat: bỏ dải nền trắng và đường kẻ */
+  .quick-prompts, .chat-input-bar { background:transparent; border-top:0; }
+  .chat-input, .drawer-panel .form-input, .drawer-panel .form-select { background:var(--fill); border:1px solid var(--line); box-shadow:inset 0 1px 2px rgba(72,45,32,.05); }
+  .chat-input, .drawer-panel input.form-input { border-radius:999px; }
+  .drawer-panel textarea.form-input { border-radius:18px; }
+  .chat-input:focus, .drawer-panel .form-input:focus { border-color:var(--son); background:#fff; }
+  /* Nút phụ: viên kính; nút chính: đỏ son */
+  .new-chat-btn, .chip-new-chat, .btn-add-mini, .buyer-guide-close, .catalog-guide-trigger, .buyer-guide-actions button:not(.buyer-guide-start), .feedback-product-name, .feedback-gallery-arrow {
+    background:linear-gradient(rgba(255,253,250,.6),rgba(255,253,250,.6)) padding-box,var(--edge) border-box; border:1px solid transparent; box-shadow:var(--halo); color:var(--ink); }
+  .new-chat-btn, .chip-new-chat, .btn-add-mini, .catalog-guide-trigger, .feedback-product-name, .feedback-like-btn { border-radius:999px; }
+  .buyer-guide-start, .feedback-cart-btn { background:linear-gradient(rgba(181,72,47,.86),rgba(181,72,47,.86)) padding-box,var(--edge-son) border-box; border:1px solid transparent !important; box-shadow:var(--halo-son); color:#fff; }
+  .buyer-guide-num, .buyer-guide-tool-icon { border-radius:50%; }
+  .feedback-product-name-static { background:var(--fill); border-color:var(--line); border-radius:999px; }
+  .feedback-gallery { border-radius:14px; }
+  .feedback-purchases { border-top-color:var(--line); }
+  .drawer-header { border-bottom-color:var(--line); }
+  .lookup-status-pill { border:1px solid rgba(255,255,255,.8); }
+</style>
+<style id="theme-chat-notice">
+  .ai-notice-bar { margin:10px 12px 6px; padding:10px 14px; background:rgba(255,255,255,.55); border:1px solid #fff; border-radius:18px; box-shadow:0 4px 16px rgba(107,60,45,.08); }
+  .ai-notice-bar > span:empty { display:none; }
+  #viewChat > .chat-source-note { padding:0 26px 8px !important; }
+</style>
+<style id="theme-autohide">
+  .ai-notice-bar { display:block; text-align:left; font-size:12.5px; line-height:1.5; }
+  .ai-notice-bar p { margin:0; } .ai-notice-bar p + p { margin-top:6px; opacity:.82; font-size:12px; }
+  .modal-backdrop > :first-child, .buyer-guide { background:rgba(255,252,247,.52); }
+  .buyer-guide .buyer-guide-step, .buyer-guide .buyer-guide-tool { background:rgba(255,255,255,.34) !important; }
+  @media (max-width:768px) {
+    .header { position:relative; transition:margin-top .25s ease; }
+    .header.is-away { margin-top:calc(-1 * var(--head-h, 66px)); }
+    .header.is-away .cart-trigger { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 10px); right:12px; z-index:60; width:46px; height:46px; }
+  }
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -1769,10 +1811,9 @@
     <!-- View 1: Chat -->
     <section class="view-panel" id="viewChat">
       <div class="ai-notice-bar">
-        <span></span>
-        <span>Trợ lý Thứ Ba phản hồi dựa trên dữ liệu của tiệm nên có thể mất vài giây và đôi khi chưa chuẩn xác - cần tư vấn kỹ hơn bạn cứ nhắn trực tiếp cho tiệm nhé!</span>
+        <p>Trợ lý trả lời theo dữ liệu của tiệm, có thể mất vài giây và đôi khi chưa chính xác. Cần tư vấn kỹ, bạn nhắn trực tiếp cho tiệm nhé!</p>
+        <p>Lịch sử chat (kèm tên, SĐT, kênh liên hệ nếu bạn đã nhập) được lưu tối đa 365 ngày để tư vấn và hỗ trợ đơn; hồ sơ đơn hàng lưu riêng. Muốn xóa chat sớm, bạn nhắn tiệm.</p>
       </div>
-      <p class="chat-source-note" style="padding:0 20px 8px;">Để tư vấn và hỗ trợ đơn hàng, tiệm lưu từng lượt chat cùng tên, số điện thoại và kênh liên hệ bạn đã nhập (nếu có) tối đa 365 ngày kể từ ngày gửi rồi xóa lịch sử chat. Thông tin trong hồ sơ đơn hàng được lưu riêng để xử lý đơn; bạn có thể nhắn tiệm nếu muốn yêu cầu xóa chat sớm.</p>
       <div class="chat-messages" id="chatMessages"></div>
 
       <div class="quick-prompts">
@@ -5283,6 +5324,34 @@
     document.addEventListener("click", e => set(btn.contains(e.target) && menu.hidden));
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { set(false); btn.focus(); } });
   })();
+</script>
+<script>
+// Điện thoại: lướt xuống thì ẩn đầu trang (giỏ hàng nổi lại), lướt lên thì hiện.
+(() => {
+  const head = document.querySelector(".header"), phone = matchMedia("(max-width:768px)");
+  if (!head) return;
+  const last = new WeakMap(); let lockUntil = 0;
+  const set = away => {
+    if (away === head.classList.contains("is-away")) return;
+    if (away) head.style.setProperty("--head-h", head.offsetHeight + "px");
+    head.classList.toggle("is-away", away); lockUntil = Date.now() + 320;
+  };
+  document.addEventListener("scroll", e => {
+    const el = e.target;
+    if (!el.classList || !el.classList.contains("view-panel") || el.id === "viewChat") return;
+    const y = Math.max(0, el.scrollTop), dy = y - (last.get(el) || 0);
+    if (Date.now() < lockUntil) { last.set(el, y); return; }
+    if (Math.abs(dy) < 8 && y > 10) return;
+    last.set(el, y);
+    if (!phone.matches || y <= 10) set(false);
+    else if (dy < 0) set(false);
+    else if (y > 80 && el.scrollHeight - el.clientHeight > 240) set(true);
+  }, { capture:true, passive:true });
+  document.addEventListener("click", () => setTimeout(() => {
+    const panel = [...document.querySelectorAll(".view-panel")].find(p => p.offsetParent !== null);
+    if (panel && (panel.id === "viewChat" || panel.scrollTop <= 10)) set(false);
+  }, 60));
+})();
 </script>
 </body>
 </html>
