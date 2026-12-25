@@ -1798,6 +1798,18 @@
   #viewChat.notice-folded .chat-messages { padding-top:48px; }
   #viewChat.notice-folded.notice-open .ai-notice-bar { display:block; position:absolute; top:48px; left:0; right:0; z-index:6; background:rgba(255,251,246,.96); box-shadow:0 12px 32px rgba(107,60,45,.18); }
 </style>
+<style id="theme-thong-bao">
+  /* Thông báo nổi: viên kính, biểu tượng theo loại (dùng chung trang khách và trang quản lý) */
+  div.toast { display:flex; align-items:center; gap:10px; width:max-content; max-width:min(440px,calc(100vw - 24px)); min-width:0; padding:9px 18px 9px 9px; border:1px solid #fff; border-radius:999px; background:rgba(255,251,247,.94); color:#2B2420; -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); box-shadow:0 0 0 1px rgba(120,90,70,.10),0 12px 32px rgba(107,60,45,.18); font-size:13px; font-weight:600; line-height:1.45; text-align:left; white-space:normal; overflow:visible; z-index:12000; }
+  div.toast::before { content:"i"; flex:none; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:#574236; color:#fff; font-size:14px; font-weight:700; }
+  div.toast[data-kind="success"]::before { content:"✓"; background:#3F5E4A; }
+  div.toast[data-kind="warn"]::before { content:"!"; background:#A86A1F; }
+  div.toast[data-kind="error"]::before { content:"!"; background:#B5482F; }
+  div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; }
+  /* Lưu ý đặt trước và trạng thái mã giảm giá: cùng kiểu khung mềm */
+  .preorder-notice-box { border:1px solid #fff; border-radius:18px; background:rgba(253,243,231,.85); box-shadow:0 4px 16px rgba(107,60,45,.08); }
+  #voucherStatusMsg { padding:8px 14px; border:1px solid #fff; border-radius:18px; background:rgba(255,255,255,.6); }
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -2901,17 +2913,26 @@
       if (!toastActive) displayNextToast();
     }
 
+    // Đoán loại thông báo từ nội dung để chọn biểu tượng.
+    function toastKind(text) {
+      if (/(^|\s)lỗi(\s|:|$)|thất bại|^không |^chưa (thể|lưu)/i.test(text)) return "error";
+      if (/^(đã |✓)|thành công/i.test(text)) return "success";
+      if (/^(vui lòng|hãy|bạn |chưa )/i.test(text)) return "warn";
+      return "info";
+    }
+
     function displayNextToast() {
       const el = document.getElementById("toast");
       if (!el || !toastQueue.length) { toastActive = false; return; }
       toastActive = true;
       el.textContent = toastQueue.shift();
+      el.dataset.kind = toastKind(el.textContent);
       el.classList.add("show");
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.classList.remove("show");
         toastTimer = setTimeout(() => { toastActive = false; displayNextToast(); }, 220);
-      }, 2800);
+      }, el.dataset.kind === "error" ? 5000 : 2800);
     }
 
     function feedbackDateDisplay(value) {
