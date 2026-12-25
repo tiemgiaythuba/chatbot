@@ -1722,6 +1722,11 @@
   .modal-card::-webkit-scrollbar-thumb, .admin-reminders-card::-webkit-scrollbar-thumb, .buyer-guide::-webkit-scrollbar-thumb { background:rgba(87,66,54,.28); border:3px solid transparent; border-radius:99px; background-clip:padding-box; }
   @supports not selector(::-webkit-scrollbar) { .modal-card, .admin-reminders-card, .buyer-guide { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) transparent; } }
 </style>
+<style id="theme-glass-dialogs">
+  .ico { gap:0 !important; line-height:0; }
+  .modal-backdrop.open { animation:none; }
+  .modal-backdrop > :first-child, .buyer-guide { background:rgba(255,252,247,.6); -webkit-backdrop-filter:blur(10px) saturate(1.8); backdrop-filter:blur(10px) saturate(1.8); }
+</style>
 </head>
 <body>
   <div class="app-shell">
