@@ -3903,7 +3903,7 @@
         }
 
         const unsizedNoteHtml = (isOutOfReadyStock && unsizedCount > 0)
-          ? `<div class="unsized-hint-line">Đang có sẵn <strong>${unsizedCount} ${escapeHtml(p.baseUnit)}</strong> đợi gia keo — có thể giao sớm hơn (~1 tuần).</div>`
+          ? `<div class="unsized-hint-line">Đang có sẵn <strong>${unsizedCount} ${escapeHtml(p.baseUnit)}</strong> đợi gia keo — tính là hàng đặt trước, giao sau 1–3 tuần.</div>`
           : "";
 
         const reservedNoteHtml = reservedInCart > 0
