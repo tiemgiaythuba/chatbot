@@ -5016,5 +5016,10 @@ window.applyShopUi=function(u){
   el.textContent=text;el.hidden=!text;
 };
 </script>
+<style id="gio-hang-gon">
+/* Giỏ hàng cao như khung Tra cứu đơn, chừa phía trên để bấm ra ngoài là đóng */
+#cartDrawer .drawer-panel { max-height:70vh; max-height:70dvh; }
+#cartDrawer .drawer-body { flex:1 1 auto; min-height:0; overscroll-behavior:contain; }
+</style>
 </body>
 </html>
