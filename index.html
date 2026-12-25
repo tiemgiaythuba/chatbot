@@ -1810,6 +1810,12 @@
   .preorder-notice-box { border:1px solid #fff; border-radius:18px; background:rgba(253,243,231,.85); box-shadow:0 4px 16px rgba(107,60,45,.08); }
   #voucherStatusMsg { padding:8px 14px; border:1px solid #fff; border-radius:18px; background:rgba(255,255,255,.6); }
 </style>
+<style>
+.prod-share { flex:0 0 auto; display:inline-grid; place-items:center; width:28px; height:28px; padding:0; margin-left:2px; border:0; border-radius:50%; background:transparent; color:var(--text-muted); opacity:.65; cursor:pointer; position:relative; }
+.prod-share::after { content:""; position:absolute; inset:-7px; }
+.prod-share svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.prod-share:hover, .prod-share:focus-visible { opacity:1; background:var(--bg-soft); }
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -3822,7 +3828,7 @@
           <div class="product-card" data-key="${escapeHtml(p.id)}">
             ${galleryHtml}
             <div class="prod-top">
-              <div class="prod-title-row"><div class="prod-title">${escapeHtml(p.name)}</div><button type="button" class="btn-add-mini" onclick="shareProduct('${escapeAttrJs(p.id)}')" aria-label="Chép link sản phẩm" title="Chép link sản phẩm">🔗</button>${hasProductDiscount(p) ? `<span class="product-sale-badge">-${getProductSalePercent(p)}%</span>` : ""}</div>
+              <div class="prod-title-row"><div class="prod-title">${escapeHtml(p.name)}</div><button type="button" class="prod-share" onclick="shareProduct('${escapeAttrJs(p.id)}')" aria-label="Chép link sản phẩm" title="Chép link sản phẩm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M7 11H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg></button>${hasProductDiscount(p) ? `<span class="product-sale-badge">-${getProductSalePercent(p)}%</span>` : ""}</div>
               <span class="stock-pill ${badgeClass}">${badgeText}</span>
             </div>
             ${formatSpecsHtml(p.specs)}
