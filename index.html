@@ -1816,6 +1816,41 @@
 .prod-share svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .prod-share:hover, .prod-share:focus-visible { opacity:1; background:var(--bg-soft); }
 </style>
+<style id="policy-style">
+  .policy-note { margin:0; text-align:center; font-size:12.5px; line-height:1.5; color:var(--text-muted); }
+  .policy-link { background:none; border:0; padding:0; font:inherit; font-weight:600; color:var(--primary); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .policy-dialog { width:min(520px,calc(100vw - 24px)); max-height:min(86vh,720px); max-height:min(86dvh,720px); margin:auto; padding:0; color:var(--ink); overflow:hidden; }
+  .policy-dialog[open] { display:flex; flex-direction:column; }
+  .policy-dialog::backdrop { background:rgba(43,30,24,.14); }
+  .policy-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 20px 8px; }
+  .policy-head h2 { margin:0; font-family:Lora,serif; font-size:18px; line-height:1.35; color:var(--primary); }
+  .policy-body { overflow-y:auto; overscroll-behavior:contain; padding:0 6px 8px; font-size:14px; line-height:1.65; }
+  .policy-hello { margin:0 14px 8px; }
+  .policy-quick { margin:0 8px 8px; padding:10px 14px 10px 30px; background:rgba(255,255,255,.38); border-radius:14px; }
+  .policy-body summary { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px; padding:6px 14px; border-radius:999px; list-style:none; cursor:pointer; }
+  .policy-body summary::-webkit-details-marker { display:none; }
+  .policy-body summary::after { content:""; flex:none; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
+  .policy-body details[open] > summary { font-weight:600; }
+  .policy-body details[open] > summary::after { transform:rotate(225deg); }
+  .policy-body summary:hover { background:rgba(181,72,47,.07); }
+  .policy-body details > :not(summary) { margin:6px 14px 10px; }
+  .policy-body details > ul { padding-left:18px; }
+  .policy-body details > h3 { margin:12px 14px 2px; font-size:14px; }
+  .confirm-dialog .policy-body { padding:0 20px 4px; white-space:pre-line; }
+  .confirm-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:10px 16px 16px; }
+</style>
+<style id="theme-kinh-chuan">
+  /* Một mặt kính duy nhất cho mọi menu, khung xổ và cửa sổ chính sách */
+  .more-menu, .catalog-sort-menu, .contact-channel-menu, .floating-cat-menu, #viewChat.notice-folded.notice-open .ai-notice-bar, .policy-dialog { background:rgba(255,252,247,.46) !important; -webkit-backdrop-filter:blur(7px) saturate(1.8) !important; backdrop-filter:blur(7px) saturate(1.8) !important; border:1px solid rgba(255,255,255,.9) !important; border-radius:14px !important; box-shadow:0 12px 32px rgba(43,36,32,.14) !important; }
+  .more-menu, .catalog-sort-menu, .contact-channel-menu, .floating-cat-menu { padding:6px !important; }
+  .catalog-sort-option, .contact-channel-option { min-height:44px; padding:0 14px; border:0; border-radius:999px; font-size:14px; font-weight:400; color:#2B2420; }
+  .more-menu { width:232px; }
+  .more-menu button { display:flex; align-items:center; gap:10px; }
+  .more-menu svg { width:17px; height:17px; flex:none; color:var(--primary); }
+  /* Khung chứa menu: lớp mờ nằm ở ::before để menu con vẫn làm mờ được phía sau */
+  .drawer-panel:has(.contact-channel-menu) { background:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; isolation:isolate; }
+  .drawer-panel:has(.contact-channel-menu)::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -1839,9 +1874,10 @@
       <div class="more">
           <button type="button" class="header-icon-btn" id="moreBtn" aria-label="Thêm tùy chọn" aria-expanded="false" aria-controls="moreMenu">⋯</button>
           <div class="more-menu" id="moreMenu" hidden>
-            <button type="button" id="orderLookupHeaderBtn" onclick="openLookupOrderModal()">Tra cứu đơn hàng</button>
-            <button type="button" id="feedbackHeaderBtn" onclick="openFeedbackPanel()">Đánh giá của khách</button>
-            <button type="button" id="buyerGuideInfoBtn" onclick="openBuyerGuide(document.getElementById('moreBtn'))" aria-haspopup="dialog" aria-controls="buyerGuideBackdrop">Hướng dẫn mua hàng</button>
+            <button type="button" id="orderLookupHeaderBtn" onclick="openLookupOrderModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Tra cứu đơn hàng</span></button>
+            <button type="button" id="feedbackHeaderBtn" onclick="openFeedbackPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg><span>Đánh giá của khách</span></button>
+            <button type="button" id="buyerGuideInfoBtn" onclick="openBuyerGuide(document.getElementById('moreBtn'))" aria-haspopup="dialog" aria-controls="buyerGuideBackdrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.8"/><path d="M12 17.2h.01"/></svg><span>Hướng dẫn mua hàng</span></button>
+            <button type="button" onclick="openPolicy()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg><span>Giao hàng &amp; đổi trả</span></button>
           </div>
         </div>
       </div>
@@ -1939,15 +1975,86 @@
       </ol>
       <p class="buyer-guide-tools-title">Đầu trang có Trợ lý và Giỏ hàng, các mục khác nằm trong nút ⋯</p>
       <div class="buyer-guide-tools" aria-label="Chức năng các nút trên thanh đầu trang">
-        <div class="buyer-guide-tool"><span class="buyer-guide-tool-icon help" aria-hidden="true">?</span><span><strong>Hướng dẫn</strong></span></div>
+        <div class="buyer-guide-tool"><span class="buyer-guide-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.8"/><path d="M12 17.2h.01"/></svg></span><span><strong>Hướng dẫn</strong></span></div>
         <div class="buyer-guide-tool"><span class="buyer-guide-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></span><span><strong>Trợ lý Thứ Ba</strong></span></div>
         <div class="buyer-guide-tool"><span class="buyer-guide-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span><strong>Tra cứu đơn</strong></span></div>
         <div class="buyer-guide-tool"><span class="buyer-guide-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg></span><span><strong>Đánh giá</strong></span></div>
         <div class="buyer-guide-tool"><span class="buyer-guide-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 13H3L4 7Z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg></span><span><strong>Giỏ hàng</strong></span></div>
+        <div class="buyer-guide-tool"><span class="buyer-guide-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg></span><span><strong>Giao hàng &amp; đổi trả</strong></span></div>
       </div>
       <div class="buyer-guide-actions"><button type="button" class="buyer-guide-start" onclick="closeBuyerGuide()">Mua sắm ngay</button><button type="button" class="buyer-guide-chat" onclick="closeBuyerGuide(); switchView('chat')">Hỏi trợ lý</button></div>
     </section>
   </div>
+
+  <!-- Chính sách giao hàng & đổi trả -->
+  <dialog class="policy-dialog" id="policyDialog" aria-labelledby="policyTitle">
+    <div class="policy-head">
+      <h2 id="policyTitle">Giao hàng &amp; đổi trả</h2>
+      <button type="button" class="close-btn" aria-label="Đóng chính sách" onclick="closePolicy()">×</button>
+    </div>
+    <div class="policy-body">
+      <p class="policy-hello">Mỗi tờ giấy ở tiệm đều được làm bằng tay, nên tiệm mong nó đến với bạn thật phẳng phiu, nguyên vẹn. Lỡ có gì chưa ổn, bạn cứ nhắn, tiệm sẽ cùng bạn xử lý nhé.</p>
+      <ul class="policy-quick">
+        <li>Hàng có sẵn được tiệm gửi đi trong <strong>1–2 ngày làm việc</strong>.</li>
+        <li>Bạn có <strong>7 ngày</strong> từ khi nhận hàng để yêu cầu đổi trả.</li>
+        <li>Nhớ <strong>quay video lúc mở gói</strong> giúp tiệm nha.</li>
+        <li>Nếu lỗi do tiệm hoặc do vận chuyển, tiệm <strong>gửi bù miễn phí</strong> hoặc <strong>hoàn tiền</strong>.</li>
+      </ul>
+
+      <details>
+        <summary>Bao lâu thì tiệm gửi hàng?</summary>
+        <p>Với giấy <strong>có sẵn</strong>, tiệm đóng gói và giao cho bên vận chuyển trong 1–2 ngày làm việc sau khi xác nhận đơn.</p>
+        <p>Nếu đơn có hàng <strong>đặt trước</strong>, bạn chờ tiệm khoảng 1–3 tuần nhé, tùy loại giấy và số lượng.</p>
+        <p>Còn đơn <strong>làm theo yêu cầu, in riêng hoặc số lượng lớn</strong>, tiệm sẽ hẹn ngày gửi ngay lúc chốt đơn.</p>
+      </details>
+
+      <details>
+        <summary>Khi nhận hàng, bạn giúp tiệm nhé</summary>
+        <p>Giấy rất sợ ẩm và sợ bị gập, nên bạn xem nhanh bên ngoài gói hàng có bị ướt, rách, móp hay gãy góc không.</p>
+        <p>Trước khi bóc, bạn bật máy quay một đoạn liền mạch, thấy rõ mã vận đơn và bên ngoài gói hàng. Nhờ đoạn video này, tiệm hỗ trợ bạn nhanh hơn rất nhiều.</p>
+      </details>
+
+      <details>
+        <summary>Đổi trả và hoàn tiền thế nào?</summary>
+        <h3>Tiệm hỗ trợ miễn phí khi</h3>
+        <ul>
+          <li>Tiệm giao nhầm mẫu, sai loại giấy, sai kích thước hoặc thiếu số lượng.</li>
+          <li>Giấy bị ướt, mốc, rách hay gãy gập nặng khi vận chuyển, không dùng được nữa.</li>
+          <li>Sản phẩm lỗi rõ từ tiệm: in lệch hoặc nhòe nặng, hỏng khoen, bung gáy, dấu sáp vỡ mất hình.</li>
+        </ul>
+        <h3>Cách gửi yêu cầu</h3>
+        <p>Bạn nhắn tiệm trong 7 ngày kể từ khi đơn được giao thành công, kèm ảnh chụp và video mở gói.</p>
+        <h3>Tiệm sẽ làm gì?</h3>
+        <p>Tiệm gửi bù sản phẩm mới và chịu toàn bộ phí vận chuyển, hoặc hoàn tiền cho phần bị lỗi, bị thiếu. Nếu mẻ giấy đó đã hết, tiệm sẽ báo trước để bạn chọn mẫu tương đương hoặc nhận lại tiền.</p>
+        <h3>Những trường hợp tiệm chưa hỗ trợ được</h3>
+        <ul>
+          <li>Đã quá 7 ngày kể từ khi bạn nhận hàng.</li>
+          <li>Sản phẩm đã dùng (viết, vẽ, in, cắt xé, làm ướt giấy hạt giống…) hoặc hỏng do để nơi ẩm.</li>
+          <li>Đơn làm riêng đã duyệt mẫu, trừ khi lỗi ở khâu làm hàng hoặc vận chuyển.</li>
+          <li>Bạn đổi ý sau khi đã nhận hàng.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Nét riêng của giấy làm tay</summary>
+        <p>Những điều này là tự nhiên, không phải lỗi đâu bạn:</p>
+        <ul>
+          <li>Màu giữa các đợt có thể lệch nhẹ, vì nguyên liệu đổi theo mùa và có giấy tái chế.</li>
+          <li>Mặt giấy lẫn đốm sợi, vụn lá, vụn hoa; độ dày hơi chênh; tờ giữ viền thô sẽ có rìa xước.</li>
+          <li>Nếu giấy hơi cong vì thời tiết, bạn kẹp dưới vài cuốn sách nặng vài giờ đến một ngày là phẳng lại.</li>
+        </ul>
+      </details>
+    </div>
+  </dialog>
+
+  <dialog class="policy-dialog confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <div class="policy-head"><h2 id="confirmTitle">Bạn xác nhận giúp tiệm nhé</h2></div>
+    <div class="policy-body" id="confirmText"></div>
+    <form method="dialog" class="confirm-actions">
+      <button class="btn-order secondary" value="no">Để mình xem lại</button>
+      <button class="btn-order" value="yes">Đồng ý đặt</button>
+    </form>
+  </dialog>
 
   <!-- Cart & Checkout Drawer -->
   <div class="drawer-backdrop" id="feedbackDrawer" onclick="if(event.target===this) closeFeedbackPanel()">
@@ -2103,6 +2210,8 @@
           </div>
 
           <div id="checkoutErrorBox" style="display:none; background:#FBECE9; border:1px solid #ECCAC4; color:#B84A39; border-radius:10px; padding:9px 11px; font-size:13px; line-height:1.45;"></div>
+
+          <p class="policy-note">Khi bấm “Đặt hàng”, bạn đồng ý với <button type="button" class="policy-link" aria-haspopup="dialog" onclick="openPolicy()">chính sách giao hàng &amp; đổi trả</button>.</p>
 
           <button type="submit" class="submit-order-btn" id="submitOrderBtn">Đặt hàng</button>
         </form>
@@ -4576,7 +4685,7 @@
               .map(line => `• ${line.name}: ${Number(line.units || 0)} ${line.unit || "tờ"}`)
               .join("\n");
             const promptText = `Hiện không có mẻ giấy riêng lẻ nào đủ trọn số lượng cho:\n${affected}\n\nBạn có đồng ý đặt và chờ tiệm làm mẻ mới để giữ màu giấy đồng đều không?`;
-            if (!window.confirm(promptText)) {
+            if (!(await askConfirm(promptText))) {
               if (errBox) {
                 errBox.textContent = "Tiệm chưa gửi đơn. Bạn có thể giảm số lượng hoặc chọn lại sản phẩm nếu muốn đặt theo mẻ đang có.";
                 errBox.style.display = "block";
@@ -5434,6 +5543,40 @@
 })();
 </script>
 <script>
+// Cửa sổ chính sách: dùng <dialog> để luôn nổi trên giỏ hàng, giữ nguyên thông tin khách đang nhập.
+function askConfirm(text) {
+  const d = document.getElementById("confirmDialog");
+  document.getElementById("confirmText").textContent = text;
+  d.returnValue = "";
+  d.showModal();
+  return new Promise(done => d.addEventListener("close", () => done(d.returnValue === "yes"), { once: true }));
+}
+document.getElementById("confirmDialog").addEventListener("keydown", e => e.stopPropagation());
+function openPolicy() {
+  const d = document.getElementById("policyDialog");
+  if (d.open) return;
+  d.querySelectorAll("details").forEach(x => { x.open = false; });
+  d.showModal();
+  d.classList.add("open");
+  d.querySelector(".policy-body").scrollTop = 0;
+}
+function closePolicy() {
+  const d = document.getElementById("policyDialog");
+  d.classList.remove("open");
+  if (d.open) d.close();
+}
+(() => {
+  const d = document.getElementById("policyDialog");
+  d.addEventListener("click", e => { if (e.target === d) closePolicy(); });
+  d.addEventListener("close", () => d.classList.remove("open"));
+  // Không để Esc/Tab lọt xuống giỏ hàng bên dưới.
+  d.addEventListener("keydown", e => {
+    e.stopPropagation();
+    if (e.key === "Escape") { e.preventDefault(); closePolicy(); }
+  });
+})();
+</script>
+<script>
 function shareProduct(id) {
   copyTextToClipboard(location.origin + location.pathname + "?sp=" + encodeURIComponent(id), "Đã chép link sản phẩm");
 }
@@ -5451,6 +5594,7 @@ function shareProduct(id) {
 (function backClosesOverlay() {
   const overlays = [
     ["imgLightbox", el => el.classList.remove("open")],
+    ["policyDialog", () => closePolicy()],
     ["buyerGuideBackdrop", () => closeBuyerGuide()],
     ["lookupOrderModal", () => closeLookupOrderModal()],
     ["feedbackDrawer", () => closeFeedbackPanel()],
