@@ -1083,8 +1083,8 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
 
     const SOCIAL_LINKS = {
       facebook: "https://www.facebook.com/tiemgiaythuba/",
-      instagram: "https://www.instagram.com/tiemgiay.thuba/",
-      threads: "https://www.threads.com/@tiemgiay.thuba"
+      instagram: "https://www.instagram.com/tiemgiaythuba/",
+      threads: "https://www.threads.com/@tiemgiaythuba"
     };
 
     const SESSION_STORAGE_KEY = "tiemgiay_session_id";
@@ -4831,12 +4831,12 @@ function shareProduct(id) {
   const S={
     noel:['flake',['#86adc6','#a9c6da'],1,'lights','Giáng sinh an lành, ấm áp bên người thương'],
     taytay:['spark',['#e0a83e','#d9667a','#6aa6b8'],0,'lights','Chúc mừng năm mới'],
-    tet:['petal',['#f2b72f','#f7cd55','#ee8fa0'],1,'branch','Chúc mừng năm mới, an khang thịnh vượng'],
+    tet:['blossom',['#f4bd33','#f4bd33','#f09cae'],1,'branch','Chúc mừng năm mới, an khang thịnh vượng'],
     trungthu:['lantern',['#e4603c','#eea23a'],-1,'moon','Trung thu sum vầy, trọn vẹn yêu thương'],
     sinhnhat:['paper',['#f3a6b5','#f6d37a','#9fd0c4','#b9b1e8'],1,'flags','Tiệm thêm một tuổi, cảm ơn bạn đã ghé'],
     valentine:['heart',['#e77b8f','#f3aab8'],-1,'','Gửi chút thương qua trang giấy'],
-    phunu:['petal',['#f0a3b6','#f7c6d0'],1,'branch','Chúc bạn luôn xinh tươi và hạnh phúc'],
-    nhagiao:['plane',['#d9a441','#8fb3c9'],1,'sun','Tri ân thầy cô 20/11'],
+    phunu:['rosepetal',['#e58a9a','#d96b80','#f0a9b5'],1,'','Chúc bạn luôn xinh tươi và hạnh phúc'],
+    nhagiao:['plane',['#d9a441','#8fb3c9'],1,'','Tri ân thầy cô 20/11'],
     quockhanh:['',[],0,'vnflags','Mừng ngày lễ lớn của đất nước'],
     giotto:['',[],0,'drum','Giỗ Tổ Hùng Vương mùng 10 tháng 3'],
     thieunhi:['balloon',['#f2918b','#f4cf6a','#8cc6e0'],-1,'flags','Chúc các bạn nhỏ thật vui'],
@@ -4850,7 +4850,9 @@ function shareProduct(id) {
   function oval(c,x,y,rx,ry,a,f){c.fillStyle=f;c.beginPath();c.ellipse(x,y,rx,ry,a,0,TAU);c.fill();}
   function flower(x,y,r,f){for(let i=0;i<5;i++){const a=i*TAU/5;dot(ctx,x+Math.cos(a)*r,y+Math.sin(a)*r,r*.72,f);}dot(ctx,x,y,r*.45,'#b5651d');}
   function shape(k,s,col){
-    if(k==='flake')flake(s*.85,col);
+    if(k==='blossom'){for(let i=0;i<5;i++){const a=i*TAU/5;oval(ctx,Math.cos(a)*s*.42,Math.sin(a)*s*.42,s*.44,s*.33,a,col);}dot(ctx,0,0,s*.2,'#b9682a');}
+    else if(k==='rosepetal'){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,s*.75);ctx.bezierCurveTo(-s*1.1,0,-s*.6,-s*.9,0,-s*.45);ctx.bezierCurveTo(s*.6,-s*.9,s*1.1,0,0,s*.75);ctx.fill();}
+    else if(k==='flake')flake(s*.85,col);
     else if(k==='dot'||k==='spark')dot(ctx,0,0,s*.35,col);
     else if(k==='petal')oval(ctx,0,0,s*.7,s*.4,0,col);
     else if(k==='paper')path(ctx,col,[[-s*.4,-s*.25],[s*.4,-s*.25],[s*.4,s*.25],[-s*.4,s*.25]]);
@@ -4880,11 +4882,10 @@ function shareProduct(id) {
   // Cảnh giấy cắt nhiều lớp, đứng yên nên không nặng máy.
   function noelScene(){
     const pine=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s})" filter="url(#fxs)"><rect x="-4" y="-8" width="8" height="14" rx="2" fill="#b08a6a"/><path fill="${f}" d="M0-92Q10-72 24-60Q14-60 10-59Q22-42 36-33Q22-32 17-31Q30-14 46-5Q0 6-46-5Q-30-14-17-31Q-22-32-36-33Q-22-42-10-59Q-14-60-24-60Q-10-72 0-92Z"/></g>`;
-    return `<svg id="fxScene" viewBox="0 0 420 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><filter id="fxs" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="-1" stdDeviation="3" flood-color="#6b4a3a" flood-opacity=".14"/></filter></defs>
-    <path filter="url(#fxs)" fill="#dce8ee" d="M0 118Q80 70 170 112T330 100T420 96V200H0Z"/>${pine(352,132,.8,'#a9c2ae')}${pine(392,142,1,'#8fae98')}${pine(36,146,.85,'#9dbaa5')}
-    <path filter="url(#fxs)" fill="#eef3f5" d="M0 148Q90 118 190 154T420 138V200H0Z"/>
+    return svg(`<path filter="url(#fxs)" fill="#dce8ee" d="M-790 118H0Q80 70 170 112T330 100T420 96H1210V200H-790Z"/>${pine(352,132,.8,'#a9c2ae')}${pine(392,142,1,'#8fae98')}${pine(36,146,.85,'#9dbaa5')}
+    <path filter="url(#fxs)" fill="#eef3f5" d="M-790 148H0Q90 118 190 154T420 138H1210V200H-790Z"/>
     <g transform="translate(92 158)" filter="url(#fxs)"><circle r="21" fill="#fffdf9"/><circle cy="-30" r="14" fill="#fffdf9"/><path d="M-13-23Q0-15 13-23L12-17Q0-10-12-17ZM6-18L14-2L7 0L2-17Z" fill="#cf6a5c"/><path d="M-11-42H11V-40H-11ZM-7-55H7V-42H-7Z" fill="#7a5848"/><circle cx="-5" cy="-33" r="1.6" fill="#4a362c"/><circle cx="5" cy="-33" r="1.6" fill="#4a362c"/><path d="M0-30L11-28L0-26Z" fill="#e8934a"/><circle cy="-4" r="2" fill="#7a5848"/><circle cy="6" r="2" fill="#7a5848"/></g>
-    <path filter="url(#fxs)" fill="#fffdf9" d="M0 178Q110 158 230 180T420 170V200H0Z"/></svg>`;
+    <path filter="url(#fxs)" fill="#fffdf9" d="M-790 178H0Q110 158 230 180T420 170H1210V200H-790Z"/>`);
   }
   function flake(s,col){
     ctx.strokeStyle=col;ctx.lineWidth=1.1;ctx.lineCap='round';ctx.beginPath();
@@ -4892,6 +4893,61 @@ function shareProduct(id) {
       ctx.moveTo(0,0);ctx.lineTo(c*s,n*s);
       [-.8,.8].forEach(d=>{ctx.moveTo(mx,my);ctx.lineTo(mx+Math.cos(a+d)*s*.32,my+Math.sin(a+d)*s*.32);});}
     ctx.stroke();
+  }
+  const P=(d,f,x)=>`<path d="${d}" fill="${f}"${x||''}/>`, C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, R=(x,y,w,h,f,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r||2}" fill="${f}"/>`;
+  const G=(x,y,s,body,a)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(${a||0})" filter="url(#fxs)">${body}</g>`;
+  const five=(f,d)=>[0,72,144,216,288].map(a=>P(d,f,` transform="rotate(${a})"`)).join('');
+  const mai=()=>five('#f4bd33','M0 0C-9-4-10-14-3-15Q0-12 3-15C10-14 9-4 0 0Z')+C(0,0,3,'#c9721f');
+  const dao=()=>five('#f09cae','M0 0C-10-5-8-13 0-17C8-13 10-5 0 0Z')+C(0,0,2.6,'#b8485e');
+  const rose=()=>C(0,0,15,'#e58a9a')+P('M-13 2Q-8-15 8-11Q16-2 7 9Q-6 16-13 2Z','#d96b80')+P('M-7 0Q-4-9 5-7Q10 1 2 6Q-5 7-7 0Z','#c4526a')+P('M-2 0Q1-4 4-1Q3 3-1 2Z','#eda0ad');
+  const stem=()=>P('M-1 0H1V42H-1ZM0 26Q-16 14-20 24Q-12 34 0 26ZM0 34Q14 22 19 31Q11 41 0 34Z','#8fac8a');
+  const bloom=()=>G(0,-42,1,stem()+rose());
+  const envelope=()=>R(-22,-30,44,30,'#fffaf0')+P('M-22-30L0-13L22-30Z','#eadcc4')+C(0,-14,4,'#d96b80');
+  const lixi=()=>R(-15,-44,30,44,'#cf4b3f',4)+P('M-15-40Q0-24 15-40V-44H-15Z','#b63a30')+C(0,-28,6,'#f2c554');
+  const chung=()=>R(-24,-40,48,40,'#7d9c6a',4)+P('M-24-27H24V-23H-24ZM-24-16H24V-12H-24ZM-10-40H-6V0H-10ZM7-40H11V0H7Z','#e8d29a');
+  const star=()=>P('M0-58L7-39H27L11-27L17-8L0-20L-17-8L-11-27L-27-39H-7Z','#e96a45')+P('M0-48L5-35L-5-35Z','#f6cf5a')+C(0,-31,8,'#f6cf5a')+R(-1,-20,2,26,'#a9805c');
+  const cake=()=>C(0,-18,19,'#c98a45')+C(0,-18,14,'#dca45c')+P('M0-30Q5-23 12-22Q7-17 8-9Q1-13-6-9Q-5-17-12-22Q-4-23 0-30Z','#b9752f');
+  const bday=()=>R(-26,-24,52,24,'#f3b6bf',5)+P('M-26-18Q-19-8-13-18Q-6-8 0-18Q7-8 13-18Q20-8 26-18V-24H-26Z','#fffaf2')+R(-2,-42,4,18,'#8fc3bb')+P('M0-54Q6-46 0-42Q-6-46 0-54Z','#f4bd33');
+  const gift=()=>R(-20,-32,40,32,'#a9c9c0')+R(-4,-32,8,32,'#f6d37a')+P('M0-32Q-18-52-14-34ZM0-32Q18-52 14-34Z','#f6d37a');
+  const heart=()=>P('M0 0C-34-20-22-48 0-32C22-48 34-20 0 0Z','#e58393');
+  const lotus=()=>P('M0 0Q-34-2-36-24Q-14-24 0 0Q34-2 36-24Q14-24 0 0Z','#eeb0bb')+P('M0 0Q-24-14-16-36Q-2-26 0 0Q24-14 16-36Q2-26 0 0Z','#e994a5')+P('M0 0Q-14-24 0-44Q14-24 0 0Z','#f3bcc6')+P('M-40 2Q0-8 40 2Q0 14-40 2Z','#8fae8a');
+  const sunfl=()=>G(0,-44,1,stem()+[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>P('M0 0Q-6-12 0-22Q6-12 0 0Z','#f2b72f',` transform="rotate(${a})"`)).join('')+C(0,0,8,'#8a5a33'));
+  const books=()=>R(-26,-11,52,11,'#c97b5a')+R(-22,-22,46,11,'#8fb3c9')+R(-24,-33,44,11,'#d9a441');
+  const plane=()=>P('M-26-30L26-46L6-12L-1-25Z','#fffaf2')+P('M-1-25L26-46L-4-16Z','#cddde6');
+  const leaf=()=>P('M0 0Q-22-18 0-46Q22-18 0 0Z','#d99a45')+R(-.8,-40,1.6,46,'#a9703a');
+  const balloons=()=>[[-14,-58,'#f2918b'],[12,-68,'#f4cf6a'],[22,-42,'#8cc6e0']].map(([x,y,f])=>P(`M${x} ${y}L0 0`,'none',' stroke="#b59a86"')+C(x,y,14,f)).join('');
+  const flag=()=>R(-22,-60,2,60,'#a9805c')+P('M-20-60Q-4-66 8-60T32-60V-30Q20-24 8-30T-20-30Z','#cc4034')+P('M5-56L8-48H16L10-43L12-35L5-40L-2-35L0-43L-6-48H2Z','#f6d04d');
+  const bamboo=()=>P('M-14 0H-9V-60H-14ZM6 0H11V-48H6Z','#8ba678')+P('M-12-50Q8-66 20-58Q4-48-12-50ZM8-34Q-14-52-28-42Q-10-30 8-34Z','#a3bd8c');
+  // Cùng bố cục với Giáng sinh: cảnh xa (thay hàng thông), hình chính bên trái (thay người tuyết), 3 lớp giấy.
+  // Cây tán tròn: thân, tán, và hoa hoặc quả điểm trên tán.
+  const tree=(x,y,s,leaf,dots)=>G(x,y,s,P('M-4 6L-2-44H2L4 6ZM0-24L-18-46L-15-48L0-32L17-52L20-50Z','#a9805c')+[[-18,-52,20],[18,-56,21],[0,-72,23]].map(c=>C(...c,leaf)).join('')+(dots?[[-24,-56],[-8,-76],[12,-68],[24,-50],[-6,-50],[6,-86]].map(([px,py])=>`<g transform="translate(${px} ${py}) scale(.45)">${dots()}</g>`).join(''):''));
+  const trees=(leaf,dots,leaf2)=>tree(330,134,.75,leaf2||leaf,dots)+tree(362,146,.95,leaf,dots)+tree(64,146,.8,leaf2||leaf,dots);
+  const culms=()=>G(354,142,1,bamboo())+G(380,150,1.3,bamboo())+G(40,148,1.1,bamboo());
+  const rabbit=()=>`<ellipse cx="0" cy="-13" rx="15" ry="14" fill="#fffdf9"/>`+C(5,-31,10,'#fffdf9')+P('M0-38Q-8-60 0-58Q5-54 4-40ZM8-40Q12-62 18-56Q17-46 12-37Z','#fffdf9')+C(9,-32,1.5,'#4a362c')+C(-14,-11,5,'#f8ead2');
+  const drum=()=>P('M-28-40H28Q20-24 22-16L30 0H-30L-22-16Q-20-24-28-40Z','#b8925a')+P('M-28-40H28V-35H-28ZM-22-18H22V-14H-22Z','#8a6a3c')+C(0,-27,5,'#f4d892');
+  const temple=()=>R(-26,-30,52,30,'#e9d3b0')+P('M-42-28Q-24-34-18-52H18Q24-34 42-28Q0-36-42-28Z','#b5705a')+R(-7,-20,14,20,'#8a5a48');
+  const kite=()=>P('M0-40L20-16L0 14L-20-16Z','#f2918b')+P('M0-40V14L-20-16Z','#f4cf6a')+P('M0 14q-12 14 0 24t-4 22','none',' stroke="#b59a86"');
+  const bag=()=>R(-20,-40,40,40,'#c97b5a',12)+R(-13,-20,26,16,'#d99a75',5)+P('M-9-39Q0-54 9-39H5Q0-47-5-39Z','#a9603f');
+  // [màu 3 lớp, cảnh xa, hình phía trước]
+  const SC={
+    tet:[['#f8e3c4','#fbeed9','#fffaf0'],()=>trees('#f7dfa0',mai,'#f8ccd4'),()=>G(88,176,1.15,chung())+G(128,182,.9,lixi())+G(58,184,.8,lixi(),-8)+G(346,182,.9,chung())],
+    taytay:[['#e4e0ef','#efecf5','#fffdf9'],()=>G(356,140,.9,balloons())+G(48,142,.8,balloons()),()=>G(92,176,1.3,gift())+G(132,184,.8,gift(),6)+G(346,180,.9,gift())],
+    trungthu:[['#f3dfc0','#f8ead2','#fff8ea'],culms,()=>G(84,160,1.15,star())+G(124,180,1,rabbit())+G(330,180,.9,cake())+G(356,184,.65,cake())],
+    sinhnhat:[['#f8dfe0','#fcecea','#fffaf5'],()=>G(356,138,.9,balloons())+G(392,150,1,balloons())+G(44,144,.9,balloons()),()=>G(94,178,1.6,bday())+G(140,184,.8,gift())+G(346,182,.9,gift(),-5)],
+    valentine:[['#f7dbe0','#fbe9ec','#fffaf9'],()=>trees('#f6ccd4',heart),()=>G(90,176,1.4,envelope())+G(128,168,.7,heart(),12)+G(344,148,.9,bloom())+G(364,156,.7,bloom())],
+    phunu:[['#f7dfe2','#fbecee','#fffaf8'],()=>trees('#cfdcc6',rose,'#dbe5d2'),()=>G(74,156,.9,bloom(),-14)+G(96,152,1.05,bloom())+G(116,156,.9,bloom(),14)+G(96,184,.9,envelope())+G(346,152,.9,bloom())],
+    nhagiao:[['#e3e8d8','#eef1e6','#fffdf6'],()=>trees('#c4d3b5',null,'#d3dec6'),()=>G(92,180,1.3,books())+G(132,148,.8,sunfl())+G(340,150,1,sunfl())+G(362,160,.75,sunfl())],
+    quockhanh:[['#f6ded3','#fbebe2','#fffaf5'],()=>trees('#bdd0b4',null,'#cddbc3'),()=>G(84,178,1.25,flag())+G(130,180,.7,lotus())+G(346,178,.9,lotus())],
+    giotto:[['#ece0c6','#f4ebd8','#fffaf0'],()=>P('M-60 170L40 78L110 150L200 110L300 160L372 70L480 170Z','#e3d9bd')+culms(),()=>G(92,178,1.15,drum())+G(342,168,.95,temple())],
+    thieunhi:[['#d8ebe6','#e8f4ee','#fffdf6'],()=>trees('#bfddc9',null,'#d0e8d5'),()=>G(84,120,1,kite(),18)+G(120,182,.9,balloons())+G(340,182,.9,books())+G(344,140,.9,plane())],
+    tuutruong:[['#f1e2c4','#f7edd9','#fffaf0'],()=>trees('#edcf96',leaf,'#f1dcb0'),()=>G(88,178,1.2,bag())+G(130,182,.9,books())+G(344,140,1,plane())],
+    vulan:[['#e2e3ee','#eeeef5','#fffdfa'],()=>trees('#d3d6e8',null,'#dfe1ef'),()=>G(92,174,1,lotus())+G(132,184,.6,lotus())+G(346,178,.8,lotus())]
+  };
+  function svg(inner){return `<svg id="fxScene" viewBox="-790 0 2000 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><filter id="fxs" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="-1" stdDeviation="3" flood-color="#6b4a3a" flood-opacity=".14"/></filter></defs>${inner}</svg>`;}
+  function makeScene(key){
+    const s=SC[key];if(!s)return '';
+    const [c1,c2,c3]=s[0],land=(d,f)=>P(d,f,' filter="url(#fxs)"');
+    return svg(land('M-790 118H0Q80 70 170 112T330 100T420 96H1210V200H-790Z',c1)+s[1]()+land('M-790 148H0Q90 118 190 154T420 138H1210V200H-790Z',c2)+s[2]()+land('M-790 178H0Q110 158 230 180T420 170H1210V200H-790Z',c3));
   }
   function stop(){cancelAnimationFrame(raf);cv?.remove();document.getElementById('fxGreet')?.remove();document.getElementById('fxScene')?.remove();cv=null;current='';}
   function start(key,msg,strong){
@@ -4902,7 +4958,7 @@ function shareProduct(id) {
     cv=document.createElement('canvas');cv.id='fxCanvas';cv.dataset.sig=sig;cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);ctx=cv.getContext('2d');
     const title=document.querySelector('.header .brand-title');
     if(title){const g=document.createElement('div');g.id='fxGreet';g.textContent=msg||def;title.parentNode.appendChild(g);}
-    if(key==='noel')document.body.insertAdjacentHTML('afterbegin',noelScene());
+    document.body.insertAdjacentHTML('afterbegin',key==='noel'?noelScene():makeScene(key));
     const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const n=still||!kind||kind==='spark'?0:Math.round((innerWidth<600?10:18)*(strong?1.7:1));
     const one=first=>({x:rnd(0,innerWidth),y:first?rnd(0,innerHeight):(dir>0?-30:innerHeight+30),s:kind==='lantern'||kind==='balloon'?rnd(8,13):rnd(6,10),v:rnd(.3,.8),p:rnd(0,TAU),c:colors[Math.floor(rnd(0,colors.length))]});
