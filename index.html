@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <meta name="description" content="tiệm giấy Thứ Ba" />
+  <meta name="description" content="Tiệm giấy Thứ Ba" />
   <meta name="theme-color" content="#5C4033" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3432,7 +3432,7 @@
       (products || []).forEach(p => {
         if (!p.lotImageUrl) return;
         const base = Array.isArray(p.imageUrls) && p.imageUrls.length ? p.imageUrls : String(p.imageUrl || "").split(/[\n,]+/);
-        p.imageUrls = [...new Set([p.lotImageUrl, ...base].map(u => String(u || "").trim()).filter(Boolean))];
+        p.imageUrls = [...new Set([...String(p.lotImageUrl).split(/[\n,]+/), ...base].map(u => String(u || "").trim()).filter(Boolean))];
         p.imageUrl = p.imageUrls.join("\n");
       });
           catalogLastFetchedAt = Date.now();
