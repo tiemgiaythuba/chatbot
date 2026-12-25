@@ -1715,6 +1715,13 @@
   :root { --primary:#574236; --primary-hover:#3F2F27; }
   .active-filter-chip, .pull-refresh-indicator, .floating-cat-item.active, .buyer-guide-start, .feedback-cart-btn { background:var(--son); }
 </style>
+<style id="theme-dialogs">
+  [role="dialog"]:focus, [role="dialog"]:focus-visible, [role="alertdialog"]:focus, [role="alertdialog"]:focus-visible { outline:none; }
+  .modal-card::-webkit-scrollbar, .admin-reminders-card::-webkit-scrollbar, .buyer-guide::-webkit-scrollbar { width:10px; }
+  .modal-card::-webkit-scrollbar-track, .admin-reminders-card::-webkit-scrollbar-track, .buyer-guide::-webkit-scrollbar-track { background:transparent; margin:16px 0; }
+  .modal-card::-webkit-scrollbar-thumb, .admin-reminders-card::-webkit-scrollbar-thumb, .buyer-guide::-webkit-scrollbar-thumb { background:rgba(87,66,54,.28); border:3px solid transparent; border-radius:99px; background-clip:padding-box; }
+  @supports not selector(::-webkit-scrollbar) { .modal-card, .admin-reminders-card, .buyer-guide { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) transparent; } }
+</style>
 </head>
 <body>
   <div class="app-shell">
