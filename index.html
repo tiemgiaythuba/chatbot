@@ -1704,10 +1704,29 @@
   @media (hover:hover) { .btn-order:hover, .header-icon-btn:hover, .cat-pill:hover { transform:translateY(-2px); filter:brightness(1.05); } }
   .more-menu:not([hidden]) { animation:veil-in .25s var(--ease); }
   :root { --primary:#B5482F; --primary-hover:#9A3822; }
-  .env-pick { display:flex; flex-direction:column; gap:6px; margin:8px 0; }
-  .env-pick .buy-mode { text-align:center; }
-  .env-slot { display:flex; flex-direction:column; gap:3px; min-width:0; font-size:12px; color:var(--text-muted); }
-  .env-slot select, .env-fixed { width:100%; min-height:40px; padding:8px 12px; border:var(--rim); border-radius:12px; background:#fff; color:var(--text-main); font:inherit; font-size:16px; }
+  .env-pick { display:flex; flex-direction:column; gap:6px; margin:4px 0; }
+  .env-title { font-size:12px; font-weight:600; color:var(--text-muted); }
+  .env-pick .buy-mode { min-height:36px; text-align:center; }
+  .env-slot { display:grid; grid-template-columns:40px minmax(0,1fr); align-items:start; gap:8px; font-size:12px; color:var(--text-muted); }
+  .env-slot > span { line-height:40px; }
+  .env-dropdown .catalog-sort-trigger, .env-fixed { min-height:40px; padding:8px 14px; font-size:13px; font-weight:600; text-align:left; }
+  .env-fixed { display:flex; align-items:center; border-radius:999px; background:rgba(181,72,47,.05); border:1px solid rgba(154,86,62,.2); color:var(--text-main); }
+  .env-dropdown .catalog-sort-menu { position:static; display:none; min-width:0; max-height:232px; overflow-y:auto; margin-top:6px; box-shadow:var(--halo) !important; }
+  .env-dropdown.open .catalog-sort-menu { display:block; }
+  .env-dropdown .contact-channel-option { white-space:normal; font-size:13px; min-height:40px; }
+  .env-dropdown .contact-channel-option:disabled { opacity:.45; cursor:default; }
+  /* Đồng bộ các khối còn lệch với mặt kính chung */
+  .mix-card { background:var(--glass); border:var(--rim); border-radius:18px; box-shadow:0 10px 32px rgba(107,60,45,.10); }
+  .pay-choice-btn { border-radius:18px; background:rgba(181,72,47,.05); border:1px solid rgba(154,86,62,.2); color:var(--ink); }
+  .pay-choice-btn.active { border-color:var(--son); background:rgba(181,72,47,.11); color:var(--son-d); }
+  .drawer-panel .form-textarea { border-radius:18px; }
+  #cartItemsList { display:flex; flex-direction:column; gap:8px; }
+  .prod-title-row { flex-wrap:nowrap; }
+  .prod-title-row .prod-title { min-width:0; }
+  .buy-mode > span:first-child { display:block; }
+  .buy-mode > span:first-child::first-letter { text-transform:uppercase; }
+  .env-dropdown .catalog-sort-trigger:hover, .env-dropdown.open .catalog-sort-trigger { border-color:var(--son); }
+  .drawer-panel code { font:inherit; font-weight:600; }
   .env-note { margin-top:4px; font-size:12px; font-weight:600; color:var(--warn-text); }
   /* Header không được lọc nền, nếu không menu bên trong sẽ mất hiệu ứng kính */
   .header { -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; }
@@ -2915,7 +2934,7 @@
             const slots = getEnvelopeSlots(p, item.buyMode);
             const valid = new Set(getEnvelopeTypes().map(t => String(t.id)));
             const okIds = Array.isArray(item.envelopeIds) && item.envelopeIds.length === slots && item.envelopeIds.every(id => valid.has(id));
-            if ((slots && !okIds) || (!slots && item.envelopeIds)) {
+            if ((slots && !okIds && !isEnvelopePreorder(p, item.buyMode, item.qty, item.key)) || (!slots && item.envelopeIds)) {
               let ids = slots ? defaultEnvelopeIds(p, item.buyMode, item.qty) : null;
               if (needsEnvelopeParts(p, item.buyMode, ids) && envelopeShortage(ids, item.qty, item.key)) ids = null;
               if (ids || item.envelopeIds) {
@@ -2931,7 +2950,11 @@
       });
 
       if (changed) {
-        cart = validCart;
+        cart = validCart.filter((item, i) => {
+          const first = validCart.findIndex(other => other.key === item.key);
+          if (first !== i) validCart[first].qty += item.qty;
+          return first === i;
+        });
         saveCartToStorage();
         updateCartBadge();
         if (document.getElementById("cartDrawer").classList.contains("open")) {
@@ -3910,26 +3933,62 @@
       const types = getEnvelopeTypes();
       const slots = state.ids.length;
       if (own && !types.some(t => String(t.id) !== String(p.id))) return "";
-      const option = (t, chosen) => {
-        const left = freeEnvelopeStock(t.id, excludeKey);
-        const selected = String(t.id) === chosen;
-        return `<option value="${escapeHtml(t.id)}" ${selected ? "selected" : ""} ${left <= 0 && !selected ? "disabled" : ""}>${escapeHtml(t.name)}${left <= 0 ? " (hết)" : ""}</option>`;
+      // Menu xổ cùng kiểu với ô "Kênh liên hệ". Danh sách mở trong dòng để không bị thẻ cắt mất.
+      const select = (label, slot, list) => {
+        const menuKey = `${excludeKey || "card"}|${p.id}|${mode}|${slot}`;
+        const open = openEnvelopeMenu === menuKey;
+        const current = list.find(t => String(t.id) === state.ids[slot]);
+        const options = list.map(t => {
+          const selected = String(t.id) === state.ids[slot];
+          const out = freeEnvelopeStock(t.id, excludeKey) <= 0 && !selected;
+          return `<button type="button" class="contact-channel-option ${selected ? "selected" : ""}" role="option" aria-selected="${selected}" ${out ? "disabled" : ""} onclick="openEnvelopeMenu='';${handler}{slot:${slot},id:'${escapeAttrJs(t.id)}'})"><span>${escapeHtml(t.name)}${out ? " (hết)" : ""}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>`;
+        }).join("");
+        return `<div class="env-slot"><span>${label}</span><div class="catalog-sort-wrap env-dropdown ${open ? "open" : ""}" data-env-menu="${escapeHtml(menuKey)}">
+          <button type="button" class="catalog-sort-trigger" aria-haspopup="listbox" aria-expanded="${open}" aria-label="${label}" onclick="toggleEnvelopeMenu(this)"><span>${escapeHtml(current?.name || "Chọn bao thư")}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <div class="catalog-sort-menu" role="listbox" aria-label="${label}">${options}</div>
+        </div></div>`;
       };
-      const select = (label, slot, list) => `<label class="env-slot"><span>${label}</span><select onchange="${handler}{slot:${slot},id:this.value})">${list.map(t => option(t, state.ids[slot])).join("")}</select></label>`;
       let fields = "";
       if (own) {
         if (state.mixed) fields = `<div class="env-slot"><span>Bao 1</span><div class="env-fixed">${escapeHtml(p.name)}</div></div>` + select("Bao 2", 1, types.filter(t => String(t.id) !== String(p.id)));
       } else {
         fields = state.mixed
           ? state.ids.map((_, i) => select(`Bao ${i + 1}`, i, types)).join("")
-          : select(`Loại bao thư (×${slots})`, 0, types);
+          : select("Loại", 0, types);
       }
       const tab = (mixed, label) => `<button type="button" class="buy-mode" aria-pressed="${state.mixed === mixed}" onclick="${handler}{mixed:${mixed}})">${label}</button>`;
       return `<div class="env-pick">
-        <div class="buy-modes" role="group" aria-label="Cách chọn bao thư">${tab(false, own ? "2 bao cùng loại" : `${slots} bao giống nhau`)}${tab(true, own ? "2 loại khác nhau" : "Phối nhiều loại")}</div>
+        <div class="env-title">${own ? "2 bao trong gói" : "Bao thư đi kèm"}</div>
+        <div class="buy-modes" role="group" aria-label="Cách chọn bao thư">${tab(false, own ? "Cùng loại" : `${slots} bao giống nhau`)}${tab(true, own ? "2 loại khác" : "Phối nhiều loại")}</div>
         ${fields}
       </div>`;
     }
+    let openEnvelopeMenu = "";
+    function setEnvelopeMenu(key) {
+      openEnvelopeMenu = key;
+      document.querySelectorAll(".env-dropdown").forEach(wrap => {
+        const open = wrap.dataset.envMenu === key;
+        wrap.classList.toggle("open", open);
+        wrap.querySelector(".catalog-sort-trigger").setAttribute("aria-expanded", String(open));
+      });
+    }
+    function toggleEnvelopeMenu(trigger) {
+      const key = trigger.parentElement.dataset.envMenu;
+      setEnvelopeMenu(openEnvelopeMenu === key ? "" : key);
+    }
+    document.addEventListener("click", event => {
+      if (openEnvelopeMenu && event.target.isConnected && !event.target.closest(".env-dropdown")) setEnvelopeMenu("");
+    });
+    document.addEventListener("keydown", event => { if (event.key === "Escape" && openEnvelopeMenu) { setEnvelopeMenu(""); event.stopPropagation(); } }, true);
+
+    // Gói không đủ hàng sẵn (đặt trước) thì không chọn bao: tiệm gửi loại đang có khi hoàn thiện.
+    function isEnvelopePreorder(p, mode, qty, excludeKey = "") {
+      return freeEnvelopeStock(p.id, excludeKey) < qty * (mode === "pack" ? Number(p.packSize || 1) : 1);
+    }
+    function envelopePreorderNote(p, mode) {
+      return isOwnEnvelopePack(p, mode) ? "" : `<div class="env-note">Gói đặt trước: tiệm gửi kèm loại bao thư đang có sẵn lúc hoàn thiện.</div>`;
+    }
+
     function changeCatalogEnvelope(prodId, mode, change) {
       const p = products.find(x => String(x.id) === String(prodId));
       const state = p && getCatalogEnvelope(p, mode);
@@ -4063,7 +4122,9 @@
           const total = getProductPriceMeta(p, mode).sale * qty;
           const options = modes.map(m => `<button type="button" class="buy-mode" aria-pressed="${m === mode}" onclick="setCatalogMode('${safeId}','${m}')"><span>${m === "pack" ? `${escapeHtml(unitName(m))} ${p.packSize} ${escapeHtml(p.baseUnit)}` : `Lẻ từng ${escapeHtml(p.baseUnit)}`}</span>${renderCatalogPrice(p, m)}</button>`).join("");
           const envState = getCatalogEnvelope(p, mode);
-          const envHtml = envState ? renderEnvelopePicker(p, mode, envState, `changeCatalogEnvelope('${safeId}','${mode}',`) : "";
+          const envHtml = !envState ? ""
+            : (isEnvelopePreorder(p, mode, qty) ? envelopePreorderNote(p, mode)
+              : renderEnvelopePicker(p, mode, envState, `changeCatalogEnvelope('${safeId}','${mode}',`));
           actionsHtml = `
             <div class="buy-modes" role="group" aria-label="Quy cách mua">${options}</div>
             ${envHtml}
@@ -4224,7 +4285,8 @@
 
         const source = products.find(prod => prod.id === item.id);
         let envelopeShort = false;
-        if (source && needsEnvelopeParts(source, item.buyMode, item.envelopeIds)) {
+        const envelopeHidden = Boolean(source && getEnvelopeSlots(source, item.buyMode) && Number(remaining[item.id]?.aggregate || 0) < baseUnits);
+        if (source && !envelopeHidden && needsEnvelopeParts(source, item.buyMode, item.envelopeIds)) {
           Object.entries(envelopeCounts(item.envelopeIds)).forEach(([id, n]) => {
             const result = reserveFromProduct(id, n * Number(item.qty || 1));
             readyByProduct[id] = (readyByProduct[id] || 0) + result.ready;
@@ -4258,6 +4320,8 @@
           preorderUnits: totalPreorder,
           isPreorder: totalPreorder > 0,
           envelopeShort,
+          envelopeHidden,
+          envelopeIds: envelopeHidden ? null : item.envelopeIds,
           baseUnitName: (products.find(prod => prod.id === item.id)?.baseUnit) || item.unitLabel,
           _readyByProduct: readyByProduct
         };
@@ -4278,6 +4342,7 @@
       let envelopeIds = picked ? [...picked.ids] : null;
       if (picked && !pickedEnvelopes && !catalogEnvelope[`${p.id}__${mode}`]) envelopeIds = defaultEnvelopeIds(p, mode, qtyToAdd);
       let chooseLater = false;
+      if (picked && isEnvelopePreorder(p, mode, qtyToAdd)) envelopeIds = null;
       if (needsEnvelopeParts(p, mode, envelopeIds) && envelopeShortage(envelopeIds, qtyToAdd)) {
         const totalFree = getEnvelopeTypes().reduce((sum, t) => sum + freeEnvelopeStock(t.id), 0);
         if (totalFree >= envelopeIds.length * qtyToAdd) {
@@ -4375,7 +4440,7 @@
         item.qty = nextQty;
       } else {
         const source = products.find(prod => prod.id === item.id);
-        if (delta > 0 && source && needsEnvelopeParts(source, item.buyMode, item.envelopeIds) && envelopeShortage(item.envelopeIds, nextQty, itemKey)) {
+        if (delta > 0 && source && needsEnvelopeParts(source, item.buyMode, item.envelopeIds) && !isEnvelopePreorder(source, item.buyMode, nextQty, itemKey) && envelopeShortage(item.envelopeIds, nextQty, itemKey)) {
           showToast("Bao thư bạn chọn không đủ để tăng thêm gói");
           return;
         }
@@ -4676,7 +4741,9 @@
         }
         const source = products.find(p => p.id === item.id);
         let envHtml = "";
-        if (source && getEnvelopeSlots(source, item.buyMode)) {
+        if (source && item.envelopeHidden) {
+          envHtml = envelopePreorderNote(source, item.buyMode);
+        } else if (source && getEnvelopeSlots(source, item.buyMode)) {
           const ids = item.envelopeIds || (isOwnEnvelopePack(source, item.buyMode) ? defaultEnvelopeIds(source, item.buyMode) : null);
           envHtml = ids
             ? renderEnvelopePicker(source, item.buyMode, { mixed: item.envelopeMixed === true, ids }, `changeCartEnvelope('${safeKey}',`, item.key)
@@ -5132,7 +5199,7 @@
           const p = products.find(prod => prod.id === it.bundleSourceId && prod.visible !== false);
           const ids = (it.bundleParts || []).flatMap(part => Array(Number(part.units || 1)).fill(String(part.id)));
           const mode = it.bundleSourceMode === "pack" ? "pack" : "unit";
-          if (p && ids.length === getEnvelopeSlots(p, mode) && !envelopeShortage(ids, wantedQty)) {
+          if (p && ids.length === getEnvelopeSlots(p, mode) && (isEnvelopePreorder(p, mode, wantedQty) || !envelopeShortage(ids, wantedQty))) {
             addToCart(p.id, mode, wantedQty, ids);
             addedCount++;
           } else skippedNames.push(it.name);
