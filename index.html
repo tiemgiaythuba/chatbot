@@ -655,7 +655,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
 .more-menu { width:232px; }
 .more-menu button { display:flex; align-items:center; gap:10px; }
 .more-menu svg { width:17px; height:17px; flex:none; color:var(--primary); }
-.drawer-panel:has(.contact-channel-menu) { background:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; isolation:isolate; }
+.drawer-panel:has(.contact-channel-menu) { position:relative; background:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; isolation:isolate; }
 .drawer-panel:has(.contact-channel-menu)::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); }
 :root { --bg-card:rgba(255,255,255,.55); --bg-surface:rgba(255,255,255,.4); --bg-soft:rgba(var(--son-rgb),.07); --border:rgba(120,90,70,.14); --accent-soft:rgba(63,94,74,.11); --warn-bg:rgba(214,140,50,.13); }
 .cart-item, .voucher-card, .summary-card, .vietqr-box, .lookup-card, .feedback-card, .mini-prod-card, .social-box, .buyer-guide-step, .buyer-guide-tool { background:rgba(255,255,255,.55) !important; border:1px solid #fff !important; border-radius:18px !important; box-shadow:0 4px 16px rgba(107,60,45,.08); }
