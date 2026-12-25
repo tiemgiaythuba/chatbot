@@ -1777,6 +1777,27 @@
     .header.is-away .cart-trigger { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 10px); right:12px; z-index:60; width:46px; height:46px; }
   }
 </style>
+<style id="theme-menus-notice">
+  .brand-logo, .topbar .brand img { background:transparent; border:0; border-radius:0; object-fit:contain; box-shadow:none; }
+  /* Menu xổ xuống: cùng mặt kính với hộp thoại */
+  .catalog-sort-menu { background:rgba(255,252,247,.68); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); border:var(--rim); border-radius:22px; box-shadow:0 12px 32px rgba(107,60,45,.16); }
+  .contact-channel-menu { background:rgba(252,247,241,.97); }
+  .catalog-sort-option, .contact-channel-option, .more-menu button { border-radius:999px; padding-left:14px; padding-right:14px; }
+  .catalog-sort-option:hover, .contact-channel-option:hover, .contact-channel-option:focus-visible, .more-menu button:hover { background:rgba(181,72,47,.07); }
+  .catalog-sort-option.selected, .contact-channel-option.selected { background:rgba(181,72,47,.11); color:var(--son-d); }
+  /* Ô nhập: nền ấm trong, không còn trắng */
+  .chat-input, .drawer-panel .form-input, .drawer-panel .form-select, .drawer-panel .form-textarea { background:rgba(181,72,47,.05); border:1px solid rgba(154,86,62,.2); }
+  .chat-input:focus, .drawer-panel .form-input:focus, .drawer-panel .form-textarea:focus { background:rgba(181,72,47,.07); border-color:var(--son); }
+  .chat-input:-webkit-autofill, .drawer-panel input:-webkit-autofill { -webkit-box-shadow:0 0 0 40px #F6E9E2 inset; }
+  /* Lưu ý trong chat: thu về nút i khi khách bắt đầu gõ */
+  #viewChat { position:relative; }
+  .notice-toggle { display:none; }
+  #viewChat.notice-folded .ai-notice-bar { display:none; }
+  #viewChat.notice-folded > .notice-toggle { display:grid; place-items:center; position:absolute; top:8px; right:12px; z-index:6; width:34px; height:34px; border-radius:50%; font:italic 600 16px 'Lora',serif; cursor:pointer;
+    background:linear-gradient(rgba(255,253,250,.7),rgba(255,253,250,.7)) padding-box,var(--edge) border-box; border:1px solid transparent; box-shadow:var(--halo); color:var(--ink); }
+  #viewChat.notice-folded .chat-messages { padding-top:48px; }
+  #viewChat.notice-folded.notice-open .ai-notice-bar { display:block; position:absolute; top:48px; left:0; right:0; z-index:6; background:rgba(255,251,246,.96); box-shadow:0 12px 32px rgba(107,60,45,.18); }
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -5351,6 +5372,30 @@
     const panel = [...document.querySelectorAll(".view-panel")].find(p => p.offsetParent !== null);
     if (panel && (panel.id === "viewChat" || panel.scrollTop <= 10)) set(false);
   }, 60));
+})();
+</script>
+<script>
+// Lưu ý trong chat chỉ hiện đầy đủ lúc đầu; khi khách gõ hoặc đã nhắn thì thu về nút "i".
+(() => {
+  const view = document.getElementById("viewChat"), bar = view && view.querySelector(".ai-notice-bar"),
+    input = document.getElementById("chatInput"), list = document.getElementById("chatMessages");
+  if (!bar || !input || !list) return;
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "notice-toggle"; btn.textContent = "i";
+  btn.setAttribute("aria-label", "Xem lưu ý về trợ lý và lịch sử chat");
+  view.appendChild(btn);
+  const open = on => { view.classList.toggle("notice-open", on); btn.setAttribute("aria-expanded", String(on)); };
+  const fold = on => { view.classList.toggle("notice-folded", on); open(false); };
+  btn.addEventListener("click", () => open(!view.classList.contains("notice-open")));
+  document.addEventListener("click", e => { if (!btn.contains(e.target) && !bar.contains(e.target)) open(false); });
+  input.addEventListener("input", () => { if (input.value.trim()) fold(true); });
+  let chatted = false;
+  const sync = () => {
+    const now = !!list.querySelector(".msg-row.user");
+    if (now !== chatted) { chatted = now; fold(now); }
+  };
+  new MutationObserver(sync).observe(list, { childList:true, subtree:true });
+  sync();
 })();
 </script>
 </body>
