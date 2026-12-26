@@ -207,6 +207,10 @@ body { font-family:"Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe U
 .catalog-sale-price-row { display:flex; align-items:baseline; flex-wrap:wrap; gap:5px; }
 .catalog-sale-original { color:var(--text-muted); font-size:12px; font-weight:500; }
 .catalog-sale-current { color:var(--son-d); font-size:14px; font-weight:750; }
+.product-card .prod-img-wrap .product-sale-badge { position:absolute; top:10px; left:10px; z-index:2; pointer-events:none; background:var(--son); border-color:var(--son); color:#fff; font-size:13px; padding:3px 10px; }
+.product-card .prod-gallery > .product-sale-badge { background:var(--son); color:#fff; }
+.buy-option-price.catalog-sale-price-row { flex-wrap:nowrap; gap:4px; white-space:nowrap; }
+.buy-option-price .catalog-sale-original { font-size:10.5px; }
 .catalog-sale-tag, .product-sale-badge { display:inline-flex; align-items:center; border:1px solid rgba(var(--son-rgb),.28); border-radius:999px; background:rgba(var(--son-rgb),.1); color:var(--son-d); font-size:12px; line-height:1.3; font-weight:700; padding:2px 7px; white-space:nowrap; }
 .prod-title-row { display:flex; align-items:flex-start; gap:6px; min-width:0; flex:1; }
 .cart-sale-price { display:inline-flex; align-items:baseline; flex-wrap:wrap; gap:5px; }
@@ -224,6 +228,12 @@ body { font-family:"Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe U
 .btn-order.secondary:hover { background:var(--bg-soft); }
 .drawer-backdrop { position:fixed; inset:0; display:none; justify-content:center; align-items:flex-end; z-index:50; }
 .drawer-backdrop.open { display:flex; }
+/* Giỏ hàng cao như khung Tra cứu đơn, chừa phía trên để bấm ra ngoài là đóng */
+#cartDrawer .drawer-panel { max-height:70vh; max-height:70dvh; }
+#cartDrawer .drawer-body { flex:1 1 auto; min-height:0; overscroll-behavior:contain; }
+/* Giỏ có hàng: mở cao, chỉ chừa khoảng nhỏ 4 bên như form tạo đơn */
+#cartDrawer.has-items { align-items:center; padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px)); box-sizing:border-box; }
+#cartDrawer.has-items .drawer-panel { box-sizing:border-box; height:100%; max-height:100%; border-radius:18px; }
 .drawer-panel { width:100%; max-width:760px; max-height:92vh; border-top-left-radius:18px; border-top-right-radius:18px; display:flex; flex-direction:column; overflow:hidden; animation:slideUp 0.25s ease; }
 .feedback-panel { max-height:88vh; }
 .feedback-list { display:flex; flex-direction:column; gap:12px; }
@@ -2368,7 +2378,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     function renderCatalogPrice(p, mode) {
       const meta = getProductPriceMeta(p, mode);
       if (!meta.discounted) return `<div class="buy-option-price">${formatVND(meta.original)}</div>`;
-      return `<div class="buy-option-price catalog-sale-price-row"><span class="catalog-sale-tag">-${meta.percent}%</span><del class="catalog-sale-original">${formatVND(meta.original)}</del><strong class="catalog-sale-current">${formatVND(meta.sale)}</strong></div>`;
+      return `<div class="buy-option-price catalog-sale-price-row"><del class="catalog-sale-original">${formatVND(meta.original)}</del><strong class="catalog-sale-current">${formatVND(meta.sale)}</strong></div>`;
     }
     function renderCartLinePrice(item) {
       const product = products.find(p => String(p.id) === String(item.id));
@@ -2906,6 +2916,10 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         const safeId = escapeAttrJs(p.id);
         const loadingAttr = cardIdx < 2 ? 'fetchpriority="high"' : 'loading="lazy"';
 
+        // Tag % giảm nằm ở góc trên trái ảnh (gói và lẻ khác mức thì ghi mức cao nhất)
+        const pcts = ["pack", "unit"].map(m => getProductPriceMeta(p, m).percent).filter(Boolean);
+        const saleBadgeHtml = pcts.length ? `<span class="product-sale-badge">${new Set(pcts).size > 1 ? "Đến " : ""}-${Math.max(...pcts)}%</span>` : "";
+
         let galleryHtml = "";
         const sel = Math.max(0, Math.min(prodThumbIdx[p.id] || 0, imgs.length - 1));
         if (imgs.length > 0) {
@@ -2919,11 +2933,14 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
             <div class="prod-gallery">
               <div class="prod-img-wrap">
                 <button type="button" class="prod-main-image-btn" aria-label="Phóng to ảnh ${escapeHtml(p.name)}" onclick="openLightbox(document.getElementById('mainImg_${safeId}').src)"><img id="mainImg_${escapeHtml(p.id)}" src="${escapeHtml(imgs[sel])}" width="360" height="360" ${loadingAttr} decoding="async" class="prod-img" alt="${escapeHtml(p.name)}" onerror="this.parentElement.style.display='none'" /></button>
+                ${saleBadgeHtml}
               </div>
               ${thumbsHtml}
             </div>
           `;
         }
+
+        if (!galleryHtml) galleryHtml = saleBadgeHtml ? `<div class="prod-gallery" style="padding:12px 16px 0;">${saleBadgeHtml}</div>` : "";
 
         const unsizedNoteHtml = (isOutOfReadyStock && unsizedCount > 0)
           ? `<div class="unsized-hint-line">Đang có sẵn <strong>${unsizedCount} ${escapeHtml(p.baseUnit)}</strong> đợi gia keo — tính là hàng đặt trước, giao sau 1–3 tuần.</div>`
@@ -2965,7 +2982,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
           <div class="product-card" data-key="${escapeHtml(p.id)}">
             ${galleryHtml}
             <div class="prod-top">
-              <div class="prod-title-row"><div class="prod-title">${escapeHtml(p.name)}</div><button type="button" class="prod-share" onclick="shareProduct('${escapeAttrJs(p.id)}')" aria-label="Chép link sản phẩm" title="Chép link sản phẩm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M7 11H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg></button>${hasProductDiscount(p) ? `<span class="product-sale-badge">-${getProductSalePercent(p)}%</span>` : ""}</div>
+              <div class="prod-title-row"><div class="prod-title">${escapeHtml(p.name)}</div><button type="button" class="prod-share" onclick="shareProduct('${escapeAttrJs(p.id)}')" aria-label="Chép link sản phẩm" title="Chép link sản phẩm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M7 11H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg></button></div>
               <span class="stock-pill ${badgeClass}">${badgeText}</span>
             </div>
             ${formatSpecsHtml(p.specs)}
@@ -3533,6 +3550,8 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       const voucherBox = document.getElementById("voucherBox");
       const preorderNotice = document.getElementById("preorderCartNotice");
       const qrSubEl = document.getElementById("payChoiceQrSub");
+
+      document.getElementById("cartDrawer").classList.toggle("has-items", cart.length > 0);
 
       if (!cart.length) {
         listEl.innerHTML = `<div style="text-align:center; padding:26px 12px; color:var(--text-muted); font-size:14px;">Giỏ hàng đang trống.<br/>Bạn có thể hỏi trợ lý Thứ Ba hoặc chọn mẫu ở tab <strong>Danh mục</strong> nhé!</div>`;
@@ -5016,10 +5035,5 @@ window.applyShopUi=function(u){
   el.textContent=text;el.hidden=!text;
 };
 </script>
-<style id="gio-hang-gon">
-/* Giỏ hàng cao như khung Tra cứu đơn, chừa phía trên để bấm ra ngoài là đóng */
-#cartDrawer .drawer-panel { max-height:70vh; max-height:70dvh; }
-#cartDrawer .drawer-body { flex:1 1 auto; min-height:0; overscroll-behavior:contain; }
-</style>
 </body>
 </html>
