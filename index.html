@@ -2842,7 +2842,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       }
       item.envelopeIds = next.ids;
       item.envelopeMixed = next.mixed;
-      const key = getCartKey(p, item.buyMode, next.ids);
+      const key = getKitCartKey(p, item.buyMode, next.ids, item.paperIds);
       const twin = cart.find(c => c !== item && c.key === key);
       if (twin) { twin.qty += item.qty; cart.splice(cart.indexOf(item), 1); }
       else item.key = key;
@@ -2850,6 +2850,75 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       updateCartBadge();
       renderCartDrawer();
       renderProducts();
+    }
+
+    // Giấy đi kèm gói viết thư
+    const kitPaperChoice = {};
+    function getKitPapers() { return products.filter(p => p && p.visible !== false && String(p.kitPaper) === "true"); }
+    function getKitPaperIds(p) {
+      const papers = getKitPapers();
+      if (!papers.length || !LETTER_KIT_RE.test(normalizeSearchText(p.name))) return null;
+      const first = String((papers.find(x => Number(x.stock) >= 3) || papers[0]).id);
+      return [0, 1, 2].map(i => { const id = (kitPaperChoice[p.id] || [])[i]; return papers.some(x => String(x.id) === id) ? id : first; });
+    }
+    function changeKitPaper(prodId, slot, paperId) {
+      const p = products.find(x => String(x.id) === prodId); if (!p) return;
+      const ids = getKitPaperIds(p); ids[slot] = paperId;
+      kitPaperChoice[p.id] = ids; openEnvelopeMenu = ""; renderProducts();
+    }
+    function renderKitPaperPicker(p, ids = getKitPaperIds(p), itemKey = "") {
+      if (!ids) return "";
+      const mode = catalogMode[p.id] === "pack" ? "pack" : "unit";
+      if (!itemKey && isEnvelopePreorder(p, mode, getCatalogQty(p.id, mode))) return `<div class="env-note">Gói đặt trước: tiệm chọn giấy và bao thư có sẵn lúc hoàn thiện.</div>`;
+      const papers = getKitPapers();
+      return `<div class="env-pick"><div class="env-title">Giấy đi kèm</div>${ids.map((chosen, i) => {
+        const key = `${itemKey || "card"}|${p.id}|paper|${i}`, open = openEnvelopeMenu === key;
+        const options = papers.map(x => `<button type="button" class="contact-channel-option ${String(x.id) === chosen ? "selected" : ""}" role="option" aria-selected="${String(x.id) === chosen}" onclick="${itemKey ? "changeCartPaper" : "changeKitPaper"}('${escapeAttrJs(itemKey || p.id)}',${i},'${escapeAttrJs(x.id)}')"><span>${escapeHtml(x.name)}</span></button>`).join("");
+        return `<div class="env-slot"><span>Tờ ${i + 1}</span><div class="catalog-sort-wrap env-dropdown ${open ? "open" : ""}" data-env-menu="${escapeHtml(key)}"><button type="button" class="catalog-sort-trigger" aria-haspopup="listbox" aria-expanded="${open}" aria-label="Tờ ${i + 1}" onclick="toggleEnvelopeMenu(this)"><span>${escapeHtml(papers.find(x => String(x.id) === chosen).name)}</span></button><div class="catalog-sort-menu" role="listbox">${options}</div></div></div>`;
+      }).join("")}</div>`;
+    }
+
+    function getPaperIdsForOrder(item) {
+      const p = products.find(x => String(x.id) === String(item.id));
+      if (!p || item.buyMode === "mix" || isEnvelopePreorder(p, item.buyMode, item.qty, item.key)) return null;
+      return item.paperIds || getKitPaperIds(p);
+    }
+    function getKitCartKey(p, mode, envelopeIds, paperIds) {
+      return getCartKey(p, mode, envelopeIds) + (paperIds ? `__g${[...paperIds].sort().join("+")}` : "");
+    }
+    function changeCartPaper(itemKey, slot, paperId) {
+      const item = cart.find(c => c.key === itemKey);
+      const p = item && products.find(x => String(x.id) === String(item.id));
+      if (!p) return;
+      const ids = [...(item.paperIds || getKitPaperIds(p))]; ids[slot] = paperId;
+      item.paperIds = ids; openEnvelopeMenu = "";
+      const key = getKitCartKey(p, item.buyMode, item.envelopeIds, ids);
+      const twin = cart.find(c => c !== item && c.key === key);
+      if (twin) { twin.qty += item.qty; cart.splice(cart.indexOf(item), 1); } else item.key = key;
+      saveCartToStorage(); updateCartBadge(); renderCartDrawer(); renderProducts();
+    }
+
+    // Phân loại: các sản phẩm cùng nhóm gộp thành một thẻ.
+    const variantChoice = {};
+    function collapseVariants(list) {
+      const seen = new Set();
+      return list.flatMap(p => {
+        const group = String(p.variantGroup || "").trim();
+        if (!group) return [p];
+        if (seen.has(group)) return [];
+        seen.add(group);
+        const chosen = products.find(x => String(x.id) === (variantChoice[group] || new URLSearchParams(location.search).get("sp")) && x.visible !== false && String(x.variantGroup || "").trim() === group);
+        return [chosen || list.find(x => String(x.variantGroup || "").trim() === group && Number(x.stock) > 0) || p];
+      });
+    }
+    function selectVariant(id) {
+      const p = products.find(x => String(x.id) === id); if (!p) return;
+      variantChoice[String(p.variantGroup).trim()] = id; renderProducts();
+    }
+    function renderVariantPicker(p) {
+      const group = String(p.variantGroup || "").trim(); if (!group) return "";
+      const members = products.filter(x => x.visible !== false && String(x.variantGroup || "").trim() === group);
+      return `<div class="buy-modes" role="group" aria-label="Phân loại" style="flex-wrap:wrap;">${members.map(x => `<button type="button" class="buy-mode" aria-pressed="${x.id === p.id}" style="flex:1 0 30%;${Number(x.stock) > 0 ? "" : "opacity:.5;"}" onclick="selectVariant('${escapeAttrJs(x.id)}')">${escapeHtml(x.variantName || x.name)}</button>`).join("")}</div>`;
     }
 
     function renderProducts() {
@@ -2870,6 +2939,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         return;
       }
 
+      list = collapseVariants(list);
       patchHtml(grid, list.map((p, cardIdx) => {
         const isItem = p.productType === "item";
         const hasPack = !isItem && Number(p.packPrice) > 0 && Number(p.packSize) > 1;
@@ -2982,13 +3052,13 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
           <div class="product-card" data-key="${escapeHtml(p.id)}">
             ${galleryHtml}
             <div class="prod-top">
-              <div class="prod-title-row"><div class="prod-title">${escapeHtml(p.name)}</div><button type="button" class="prod-share" onclick="shareProduct('${escapeAttrJs(p.id)}')" aria-label="Chép link sản phẩm" title="Chép link sản phẩm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M7 11H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg></button></div>
+              <div class="prod-title-row"><div class="prod-title">${escapeHtml(String(p.variantGroup || "").trim() || p.name)}</div><button type="button" class="prod-share" onclick="shareProduct('${escapeAttrJs(p.id)}')" aria-label="Chép link sản phẩm" title="Chép link sản phẩm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M7 11H6a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg></button></div>
               <span class="stock-pill ${badgeClass}">${badgeText}</span>
             </div>
             ${formatSpecsHtml(p.specs)}
             ${unsizedNoteHtml}
             ${reservedNoteHtml}
-            <div class="prod-actions">${actionsHtml}</div>
+            <div class="prod-actions">${renderVariantPicker(p)}${renderKitPaperPicker(p)}${actionsHtml}</div>
           </div>
         `;
       }).join(""));
@@ -3193,7 +3263,8 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         envelopeIds = null;
         chooseLater = true;
       }
-      const itemKey = getCartKey(p, mode, envelopeIds);
+      const paperIds = isEnvelopePreorder(p, mode, qtyToAdd) ? null : getKitPaperIds(p);
+      const itemKey = getKitCartKey(p, mode, envelopeIds, paperIds);
 
       const existing = cart.find(c => c.key === itemKey);
       const currentQty = existing ? existing.qty : 0;
@@ -3230,7 +3301,8 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
           baseUnitsPerQty: baseUnitsPerQty,
           qty: qtyToAdd,
           envelopeIds,
-          envelopeMixed: Boolean(envelopeIds && picked?.mixed)
+          envelopeMixed: Boolean(envelopeIds && picked?.mixed),
+          paperIds
         });
       }
 
@@ -3590,11 +3662,14 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         if (source && item.envelopeHidden) {
           envHtml = envelopePreorderNote(source, item.buyMode);
         } else if (source && getEnvelopeSlots(source, item.buyMode)) {
-          const ids = item.envelopeIds || (isOwnEnvelopePack(source, item.buyMode) ? defaultEnvelopeIds(source, item.buyMode) : null);
+          const ids = isEnvelopePreorder(source, item.buyMode, item.qty, item.key) ? null : item.envelopeIds || (isOwnEnvelopePack(source, item.buyMode) ? defaultEnvelopeIds(source, item.buyMode) : null);
           envHtml = ids
             ? renderEnvelopePicker(source, item.buyMode, { mixed: item.envelopeMixed === true, ids }, `changeCartEnvelope('${safeKey}',`, item.key)
             : `<div class="env-note">Tiệm sẽ nhắn bạn chọn bao thư sau.</div>`;
           if (item.envelopeShort) envHtml += `<div class="env-note">Bao thư đã chọn không còn đủ, bạn đổi loại khác nhé.</div>`;
+        }
+        if (source && getKitPaperIds(source) && !isEnvelopePreorder(source, item.buyMode, item.qty, item.key)) {
+          envHtml += renderKitPaperPicker(source, item.paperIds || getKitPaperIds(source), item.key);
         }
         return `
           <div class="cart-item" style="flex-wrap:wrap;">
@@ -3753,7 +3828,8 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
           preorderUnits: c.preorderUnits,
           isPreorder: c.isPreorder,
           mixBreakdown: c.mixBreakdown || null,
-          envelopeIds: c.envelopeIds || null
+          envelopeIds: c.envelopeIds || null,
+        paperIds: getPaperIdsForOrder(c)
         })),
         subtotal,
         discountType,
