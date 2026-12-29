@@ -2914,12 +2914,17 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     }
     function selectVariant(id) {
       const p = products.find(x => String(x.id) === id); if (!p) return;
-      variantChoice[String(p.variantGroup).trim()] = id; renderProducts();
+      variantChoice[String(p.variantGroup).trim()] = id; openEnvelopeMenu = ""; renderProducts();
     }
     function renderVariantPicker(p) {
       const group = String(p.variantGroup || "").trim(); if (!group) return "";
       const members = products.filter(x => x.visible !== false && String(x.variantGroup || "").trim() === group);
-      return `<div class="buy-modes" role="group" aria-label="Phân loại" style="flex-wrap:wrap;">${members.map(x => `<button type="button" class="buy-mode" aria-pressed="${x.id === p.id}" style="flex:1 0 30%;${Number(x.stock) > 0 ? "" : "opacity:.5;"}" onclick="selectVariant('${escapeAttrJs(x.id)}')">${escapeHtml(x.variantName || x.name)}</button>`).join("")}</div>`;
+      // Menu xổ cùng kiểu với ô chọn bao thư / giấy đi kèm.
+      const key = `card|variant|${group}`, open = openEnvelopeMenu === key;
+      const soldOut = x => Number(x.stock || 0) - getProductReservedReadyUnits(x.id) <= 0;
+      const label = x => `${escapeHtml(x.variantName || x.name)}${soldOut(x) ? " (hết sẵn)" : ""}`;
+      const options = members.map(x => `<button type="button" class="contact-channel-option ${x.id === p.id ? "selected" : ""}" role="option" aria-selected="${x.id === p.id}" onclick="selectVariant('${escapeAttrJs(x.id)}')"><span>${label(x)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></button>`).join("");
+      return `<div class="env-pick"><div class="env-title">Phân loại (${members.length})</div><div class="catalog-sort-wrap env-dropdown ${open ? "open" : ""}" data-env-menu="${escapeHtml(key)}"><button type="button" class="catalog-sort-trigger" aria-haspopup="listbox" aria-expanded="${open}" aria-label="Phân loại" onclick="toggleEnvelopeMenu(this)"><span>${label(p)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div class="catalog-sort-menu" role="listbox" aria-label="Phân loại">${options}</div></div></div>`;
     }
 
     function renderProducts() {
