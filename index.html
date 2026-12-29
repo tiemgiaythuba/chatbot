@@ -500,6 +500,7 @@ body { -webkit-font-smoothing:antialiased; }
 .product-card .prod-top { flex-direction:column; gap:6px; }
 .prod-actions { gap:10px; margin-top:auto; padding-top:8px; }
 .buy-modes { display:flex; gap:4px; padding:4px; }
+.buy-single { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; padding:2px 4px; font-size:13px; color:var(--text-muted); }
 .buy-mode { flex:1; min-width:0; padding:8px 10px; border:0; background:transparent; font:inherit; font-size:12px; color:var(--text-muted); text-align:left; cursor:pointer; }
 .buy-line { display:flex; gap:8px; align-items:stretch; }
 .buy-line .catalog-qty-stepper { gap:2px; }
@@ -737,8 +738,8 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     <!-- View 1: Chat -->
     <section class="view-panel" id="viewChat">
       <div class="ai-notice-bar">
-        <p>Trợ lý trả lời theo dữ liệu của tiệm, có thể mất vài giây và đôi khi chưa chính xác. Cần tư vấn kỹ, bạn nhắn trực tiếp cho tiệm nhé!</p>
-        <p>Lịch sử chat (kèm tên, SĐT, kênh liên hệ nếu bạn đã nhập) được lưu tối đa 365 ngày để tư vấn và hỗ trợ đơn; hồ sơ đơn hàng lưu riêng. Muốn xóa chat sớm, bạn nhắn tiệm.</p>
+        <p>Trợ lý AI có thể trả lời chưa chính xác. Cần tư vấn kỹ, bạn nhắn tiệm nhé.</p>
+        <p>Lịch sử chat (gồm thông tin liên hệ bạn nhập) lưu tối đa 365 ngày để hỗ trợ đơn; hồ sơ đơn lưu riêng. Muốn xóa sớm, bạn nhắn tiệm.</p>
       </div>
       <div class="chat-messages" id="chatMessages"></div>
 
@@ -818,11 +819,11 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         <div><div class="buyer-guide-kicker">Bắt đầu thật dễ</div><h2 class="buyer-guide-title" id="buyerGuideTitle">Mua giấy trong vài bước</h2></div>
         <button type="button" class="buyer-guide-close" aria-label="Đóng hướng dẫn" onclick="closeBuyerGuide()">×</button>
       </div>
-      <p class="buyer-guide-intro" id="buyerGuideIntro">Bạn có thể tự chọn giấy ngay trong danh mục, hoặc hỏi trợ lý nếu chưa biết loại nào phù hợp.</p>
+      <p class="buyer-guide-intro" id="buyerGuideIntro">Chọn giấy trong danh mục hoặc hỏi trợ lý.</p>
       <ol class="buyer-guide-steps">
-        <li class="buyer-guide-step"><span class="buyer-guide-num">1</span><div><strong>Tìm loại giấy</strong><p>Tìm theo tên / màu / kích thước hoặc lọc “Còn hàng”. Đọc mô tả ngay trên thẻ; chạm ảnh để phóng to.</p></div></li>
-        <li class="buyer-guide-step"><span class="buyer-guide-num">2</span><div><strong>Chọn số lượng và thêm giỏ</strong><p>Chọn số lượng cần mua, rồi bấm nút thêm vào giỏ trên thẻ sản phẩm.</p></div></li>
-        <li class="buyer-guide-step"><span class="buyer-guide-num">3</span><div><strong>Kiểm tra giỏ và đặt hàng</strong><p>Bấm “Giỏ hàng”, kiểm tra sản phẩm, nhập thông tin nhận hàng và chọn COD hoặc chuyển khoản trước khi xác nhận.</p></div></li>
+        <li class="buyer-guide-step"><span class="buyer-guide-num">1</span><div><strong>Tìm loại giấy</strong><p>Tìm theo tên, màu, kích thước hoặc lọc “Còn hàng”. Chạm ảnh để phóng to.</p></div></li>
+        <li class="buyer-guide-step"><span class="buyer-guide-num">2</span><div><strong>Chọn số lượng và thêm giỏ</strong><p>Chọn số lượng rồi thêm vào giỏ.</p></div></li>
+        <li class="buyer-guide-step"><span class="buyer-guide-num">3</span><div><strong>Kiểm tra giỏ và đặt hàng</strong><p>Mở giỏ, nhập thông tin nhận hàng, chọn COD hoặc chuyển khoản rồi xác nhận.</p></div></li>
       </ol>
       <p class="buyer-guide-tools-title">Đầu trang có Trợ lý và Giỏ hàng, các mục khác nằm trong nút ⋯</p>
       <div class="buyer-guide-tools" aria-label="Chức năng các nút trên thanh đầu trang">
@@ -844,7 +845,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       <button type="button" class="close-btn" aria-label="Đóng chính sách" onclick="closePolicy()">×</button>
     </div>
     <div class="policy-body">
-      <p class="policy-hello">Mỗi tờ giấy ở tiệm đều được làm bằng tay, nên tiệm mong nó đến với bạn thật phẳng phiu, nguyên vẹn. Lỡ có gì chưa ổn, bạn cứ nhắn, tiệm sẽ cùng bạn xử lý nhé.</p>
+      <p class="policy-hello">Nếu hàng nhận được có vấn đề, bạn nhắn tiệm để được hỗ trợ.</p>
       <ul class="policy-quick">
         <li>Hàng có sẵn được tiệm gửi đi trong <strong>1–2 ngày làm việc</strong>.</li>
         <li>Bạn có <strong>7 ngày</strong> từ khi nhận hàng để yêu cầu đổi trả.</li>
@@ -861,8 +862,8 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
 
       <details>
         <summary>Khi nhận hàng, bạn giúp tiệm nhé</summary>
-        <p>Giấy rất sợ ẩm và sợ bị gập, nên bạn xem nhanh bên ngoài gói hàng có bị ướt, rách, móp hay gãy góc không.</p>
-        <p>Trước khi bóc, bạn bật máy quay một đoạn liền mạch, thấy rõ mã vận đơn và bên ngoài gói hàng. Nhờ đoạn video này, tiệm hỗ trợ bạn nhanh hơn rất nhiều.</p>
+        <p>Kiểm tra bên ngoài gói hàng có bị ướt, rách, móp hay gãy góc không.</p>
+        <p>Quay video liền mạch khi mở gói, thấy rõ mã vận đơn và bên ngoài gói hàng.</p>
       </details>
 
       <details>
@@ -888,11 +889,11 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
 
       <details>
         <summary>Nét riêng của giấy làm tay</summary>
-        <p>Những điều này là tự nhiên, không phải lỗi đâu bạn:</p>
+        <p>Đặc điểm tự nhiên, không tính là lỗi:</p>
         <ul>
           <li>Màu giữa các đợt có thể lệch nhẹ, vì nguyên liệu đổi theo mùa và có giấy tái chế.</li>
           <li>Mặt giấy lẫn đốm sợi, vụn lá, vụn hoa; độ dày hơi chênh; tờ giữ viền thô sẽ có rìa xước.</li>
-          <li>Nếu giấy hơi cong vì thời tiết, bạn kẹp dưới vài cuốn sách nặng vài giờ đến một ngày là phẳng lại.</li>
+          <li>Giấy cong do thời tiết: ép dưới sách nặng vài giờ đến một ngày.</li>
         </ul>
       </details>
     </div>
@@ -2819,7 +2820,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       return freeEnvelopeStock(p.id, excludeKey) < qty * (mode === "pack" ? Number(p.packSize || 1) : 1);
     }
     function envelopePreorderNote(p, mode) {
-      return isOwnEnvelopePack(p, mode) ? "" : `<div class="env-note">Gói đặt trước: tiệm gửi kèm loại bao thư đang có sẵn lúc hoàn thiện.</div>`;
+      return isOwnEnvelopePack(p, mode) ? "" : `<div class="env-note">Gói đặt trước: tiệm chọn ${getKitPaperIds(p) ? "giấy và bao thư" : "bao thư"} có sẵn khi hoàn thiện.</div>`;
     }
 
     function changeCatalogEnvelope(prodId, mode, change) {
@@ -2869,7 +2870,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     function renderKitPaperPicker(p, ids = getKitPaperIds(p), itemKey = "") {
       if (!ids) return "";
       const mode = catalogMode[p.id] === "pack" ? "pack" : "unit";
-      if (!itemKey && isEnvelopePreorder(p, mode, getCatalogQty(p.id, mode))) return `<div class="env-note">Gói đặt trước: tiệm chọn giấy và bao thư có sẵn lúc hoàn thiện.</div>`;
+      if (!itemKey && isEnvelopePreorder(p, mode, getCatalogQty(p.id, mode))) return "";
       const papers = getKitPapers();
       return `<div class="env-pick"><div class="env-title">Giấy đi kèm</div>${ids.map((chosen, i) => {
         const key = `${itemKey || "card"}|${p.id}|paper|${i}`, open = openEnvelopeMenu === key;
@@ -3030,13 +3031,15 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
           const qty = getCatalogQty(p.id, mode);
           const need = qty * (mode === "pack" ? Number(p.packSize) : 1);
           const total = getProductPriceMeta(p, mode).sale * qty;
-          const options = modes.map(m => `<button type="button" class="buy-mode" aria-pressed="${m === mode}" onclick="setCatalogMode('${safeId}','${m}')"><span>${m === "pack" ? `${escapeHtml(unitName(m))} ${p.packSize} ${escapeHtml(p.baseUnit)}` : `Lẻ từng ${escapeHtml(p.baseUnit)}`}</span>${renderCatalogPrice(p, m)}</button>`).join("");
+          const options = modes.map(m => `<button type="button" class="buy-mode" aria-pressed="${m === mode}" onclick="setCatalogMode('${safeId}','${m}')"><span>${m === "pack" ? `${escapeHtml(unitName(m))} ${p.packSize} ${escapeHtml(p.baseUnit)}` : `1 ${escapeHtml(p.baseUnit)}`}</span>${renderCatalogPrice(p, m)}</button>`).join("");
           const envState = getCatalogEnvelope(p, mode);
           const envHtml = !envState ? ""
             : (isEnvelopePreorder(p, mode, qty) ? envelopePreorderNote(p, mode)
               : renderEnvelopePicker(p, mode, envState, `changeCatalogEnvelope('${safeId}','${mode}',`));
           actionsHtml = `
-            <div class="buy-modes" role="group" aria-label="Quy cách mua">${options}</div>
+            ${modes.length > 1
+              ? `<div class="buy-modes" role="group" aria-label="Quy cách mua">${options}</div>`
+              : `<div class="buy-single">${renderCatalogPrice(p, mode)}<span>/ ${escapeHtml(unitName(mode))}${mode === "pack" ? ` ${p.packSize} ${escapeHtml(p.baseUnit)}` : ""}</span></div>`}
             ${envHtml}
             <div class="buy-line">
               <div class="catalog-qty-stepper">
@@ -4324,7 +4327,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       if (["smart_local_fallback", "smart_local_no_key", "smart_local_quota_cooldown", "smart_local_disabled"].includes(String(options.source || ""))) {
         const sourceNote = document.createElement("div");
         sourceNote.className = "chat-source-note";
-        sourceNote.textContent = "Tiệm đang dùng câu trả lời nhanh từ dữ liệu sẵn có vì trợ lý AI tạm thời chưa khả dụng. Bạn có thể xem thông tin sản phẩm hiện tại trên danh mục hoặc nhắn trực tiếp cho tiệm để xác nhận.";
+        sourceNote.textContent = "Trợ lý AI tạm chưa khả dụng, đây là câu trả lời tự động. Bạn nhắn tiệm để xác nhận nhé.";
         row.appendChild(sourceNote);
       }
 
