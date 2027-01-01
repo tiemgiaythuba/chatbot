@@ -392,9 +392,8 @@ body { background:var(--bg-outer); }
 body { -webkit-font-smoothing:antialiased; }
 .header { border-bottom-color:rgba(89,70,56,.09); }
 .mode-tab { transition:color .18s ease, background .18s ease, border-color .18s ease; }
-.product-card { border-color:#E8E3DA; transition:border-color .18s ease, box-shadow .18s ease, transform .26s cubic-bezier(.2,.9,.25,1); }
+.product-card { border-color:#E8E3DA; transition:border-color .18s ease, box-shadow .18s ease; }
 .product-card:hover { border-color:#D8CFC1; box-shadow:0 3px 12px rgba(46,41,35,.05); }
-.product-card:active { transform:scale(.995); }
 .btn-order, .cart-trigger, .new-chat-btn, .send-btn, .chip, .cat-pill, .floating-cat-btn { transition:transform .28s cubic-bezier(.2,.9,.25,1), background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .btn-order { background:var(--primary); }
 .btn-order.secondary { border-color:var(--border); }
@@ -464,10 +463,10 @@ body { -webkit-font-smoothing:antialiased; }
 .product-card .prod-img-wrap { border-radius:0; clip-path:polygon(0 0,100% 0,100% 97%,92% 98.4%,84% 97.2%,75% 99%,66% 97.4%,57% 99%,48% 97.6%,39% 99.2%,30% 97.3%,21% 98.8%,12% 97.4%,5% 98.8%,0 97.6%); }
 .prod-title { font-family:"Lora",serif; letter-spacing:0; }
 .stock-pill { border-radius:10px; }
-.btn-order, .catalog-qty-btn, .header-icon-btn { transition:transform .12s, background-color .2s; }
-.btn-order:active, .catalog-qty-btn:active { transform:scale(.97); }
+.btn-order, .catalog-qty-btn, .header-icon-btn, .prod-thumb, .buy-mode, .wait-bell, .prod-share { transition:transform .12s, background-color .2s; }
+.btn-order:active, .catalog-qty-btn:active, .prod-thumb:active, .buy-mode:active, .wait-bell:active, .prod-share:active { transform:scale(.96); }
 @media (prefers-reduced-motion:reduce) {
-.btn-order, .catalog-qty-btn, .header-icon-btn { transition:none; }
+.btn-order, .catalog-qty-btn, .header-icon-btn, .prod-thumb, .buy-mode, .wait-bell, .prod-share { transition:none; }
 }
 @media (max-width:600px) {
 .header .brand-sub { display:none; }
@@ -478,8 +477,8 @@ body { -webkit-font-smoothing:antialiased; }
 @keyframes mg-photo { from { opacity:0; transform:scale(1.08); } }
 .drawer-backdrop.open > :first-child, .modal-backdrop.open > :first-child { animation:mg-up .34s cubic-bezier(.2,.8,.2,1); }
 .cart-trigger.mg-bump { animation:mg-bump .5s ease; }
-.product-card .prod-img { animation:mg-photo .6s ease-out; transition:transform .5s cubic-bezier(.2,.8,.2,1); }
-.product-card:active .prod-img { transform:scale(1.035); }
+.product-card .prod-img { transition:transform .5s cubic-bezier(.2,.8,.2,1); }
+.product-card .prod-img-wrap:active .prod-img { transform:scale(1.035); }
 .mg-fly { position:fixed; z-index:9999; width:22px; height:26px; background:#FBF9F4; border:1px solid var(--son); pointer-events:none; clip-path:polygon(0 0,100% 0,100% 90%,75% 100%,50% 90%,25% 100%,0 90%); }
 @media (prefers-reduced-motion:reduce) {
 .drawer-backdrop.open > :first-child, .modal-backdrop.open > :first-child, .cart-trigger.mg-bump, .product-card .prod-img { animation:none; transition:none; }
@@ -2555,8 +2554,34 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
 
     function changeCatalogQty(prodId, buyMode, delta) {
       const key = getCatalogQtyKey(prodId, buyMode);
-      catalogQty[key] = Math.max(1, Math.min(99, getCatalogQty(prodId, buyMode) + Number(delta || 0)));
-      renderProducts();
+      const prevQty = getCatalogQty(prodId, buyMode);
+      const qty = Math.max(1, Math.min(99, prevQty + Number(delta || 0)));
+      catalogQty[key] = qty;
+      if (qty === prevQty) return;
+      const p = products.find(item => String(item.id) === String(prodId));
+      const safeKey = String(prodId).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+      const card = document.querySelector(`.product-card[data-key="${safeKey}"]`);
+      if (!p || !card) { renderProducts(); return; }
+      const envState = getCatalogEnvelope(p, buyMode);
+      if (envState && isEnvelopePreorder(p, buyMode, prevQty) !== isEnvelopePreorder(p, buyMode, qty)) {
+        renderProducts();
+        return;
+      }
+      const qtyEl = card.querySelector(".catalog-qty-value");
+      const buyBtn = card.querySelector(".btn-order.buy-add");
+      if (!qtyEl || !buyBtn) { renderProducts(); return; }
+      const unitName = buyMode === "pack" ? (p.packUnit || "gói") : p.baseUnit;
+      const curStock = Math.max(0, Number(p.stock || 0));
+      const reservedInCart = getProductReservedReadyUnits(p.id);
+      const readyStock = Math.max(0, curStock - reservedInCart);
+      const need = qty * (buyMode === "pack" ? Number(p.packSize) : 1);
+      const total = getProductPriceMeta(p, buyMode).sale * qty;
+      qtyEl.textContent = String(qty);
+      const spans = buyBtn.querySelectorAll("span");
+      if (spans.length >= 2) {
+        spans[0].textContent = `${readyStock < need ? "Đặt trước" : "Thêm"} ${qty} ${unitName}`;
+        spans[1].textContent = formatVND(total);
+      }
     }
 
     function addSelectedToCart(prodId, buyMode) {
@@ -3179,17 +3204,49 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       if (waitSelectedTitle === "Khác") return document.getElementById("waitTitleCustom").value.trim().slice(0, 20);
       return waitSelectedTitle;
     }
+    let waitDialogBackdropBound = false;
+    function applyWaitTitleState(mode, customValue) {
+      waitSelectedTitle = String(mode || "");
+      document.querySelectorAll("#waitDialog .wait-chip").forEach(el => {
+        el.setAttribute("aria-pressed", el.dataset.title === waitSelectedTitle ? "true" : "false");
+      });
+      const customInp = document.getElementById("waitTitleCustom");
+      if (customInp) {
+        customInp.hidden = waitSelectedTitle !== "Khác";
+        if (customValue !== undefined) customInp.value = String(customValue || "");
+      }
+    }
     function openWaitDialog(id, name) {
       waitTarget = { id, name };
       document.getElementById("waitName").textContent = name;
       document.getElementById("waitForm").hidden = false;
       document.getElementById("waitDone").hidden = true;
       document.getElementById("waitError").textContent = "";
-      waitSelectedTitle = "";
-      document.querySelectorAll("#waitDialog .wait-chip").forEach(el => el.setAttribute("aria-pressed", "false"));
-      document.getElementById("waitTitleCustom").hidden = true;
-      document.getElementById("waitTitleCustom").value = "";
-      document.getElementById("waitDialog").showModal();
+      const nameInp = document.getElementById("waitCustomerName");
+      const phoneInp = document.getElementById("waitPhone");
+      let draft = {};
+      try { draft = JSON.parse(localStorage.getItem(CUSTOMER_STORAGE_KEY) || "{}") || {}; } catch (e) { draft = {}; }
+      const liveName = document.getElementById("custName")?.value.trim() || draft.customerName || "";
+      const livePhone = document.getElementById("custPhone")?.value.trim() || draft.phone || "";
+      if (nameInp && !nameInp.value.trim() && liveName) nameInp.value = liveName;
+      if (phoneInp && !phoneInp.value.trim() && livePhone) phoneInp.value = String(livePhone).replace(/^'/, "");
+      if (!waitSelectedTitle) {
+        const mode = custSelectedTitle || draft.customerTitleMode || "";
+        const custom = custSelectedTitle === "Khác"
+          ? (document.getElementById("custTitleCustom")?.value || "")
+          : (draft.customerTitleCustom || "");
+        applyWaitTitleState(mode, custom);
+      } else {
+        applyWaitTitleState(waitSelectedTitle);
+      }
+      const dlg = document.getElementById("waitDialog");
+      if (dlg && !waitDialogBackdropBound) {
+        waitDialogBackdropBound = true;
+        dlg.addEventListener("click", ev => {
+          if (ev.target === dlg) dlg.close();
+        });
+      }
+      dlg.showModal();
     }
 
     async function submitWaitlist(e) {
@@ -3935,7 +3992,9 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       const customerTitle = getCustTitle();
       if (custSelectedTitle === "Khác" && !customerTitle) {
         showToast("Bạn nhập cách xưng hô giúp tiệm hoặc chọn mục khác nhé.");
-        document.getElementById("custTitleCustom")?.focus();
+        const customEl = document.getElementById("custTitleCustom");
+        customEl?.scrollIntoView({ behavior: "smooth", block: "center" });
+        customEl?.focus();
         return;
       }
 
@@ -4316,6 +4375,12 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       const backupPlatformEl = document.getElementById("custBackupPlatform");
       const backupHandleEl = document.getElementById("custBackupHandle");
 
+      if (ord.customerTitle && !custSelectedTitle) {
+        const rawTitle = String(ord.customerTitle).trim();
+        const presetMatch = ["Anh", "Chị", "Bạn"].find(t => t.toLowerCase() === rawTitle.toLowerCase());
+        if (presetMatch) applyCustTitleDraft(presetMatch, "");
+        else if (rawTitle) applyCustTitleDraft("Khác", rawTitle);
+      }
       if (ord.customerName && nameEl && !nameEl.value.trim()) nameEl.value = ord.customerName;
       if (ord.phone && phoneEl && !phoneEl.value.trim()) phoneEl.value = String(ord.phone).replace(/^'/, "");
       if (ord.address && addrEl && !addrEl.value.trim()) addrEl.value = ord.address;
@@ -4693,7 +4758,18 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       chatHistory = [{ role: "model", text: WELCOME_MESSAGE }];
       appendBotMessage(WELCOME_MESSAGE);
       const search = document.getElementById("productSearch");
-      if (search) search.addEventListener("input", () => { productSearch = search.value; renderProducts(); });
+      if (search) {
+        let searchTimer = null;
+        search.addEventListener("input", () => {
+          productSearch = search.value;
+          clearTimeout(searchTimer);
+          if (!productSearch.trim()) {
+            renderProducts();
+            return;
+          }
+          searchTimer = setTimeout(() => renderProducts(), 150);
+        });
+      }
       const statusTrigger = document.getElementById("catalogStatusTrigger");
       if (statusTrigger) statusTrigger.addEventListener("click", () => toggleCatalogStatusMenu());
       document.querySelectorAll("#catalogStatusMenu .catalog-sort-option").forEach(option => {
