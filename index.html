@@ -897,13 +897,29 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     <div class="wait-body">
       <h3 id="waitName"></h3>
       <form id="waitForm" onsubmit="submitWaitlist(event)" novalidate>
-        <label for="waitPhone">Mẫu giấy này đang tạm hết. Bạn gửi tiệm số Zalo nhé, khi giấy về tiệm sẽ nhắn bạn ngay.</label>
-        <input id="waitPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="Số Zalo của bạn">
+        <p class="wait-intro">Mẫu giấy này đang tạm hết. Bạn gửi tiệm thông tin nhé, khi giấy về tiệm sẽ nhắn Zalo cho bạn ngay.</p>
+        <div class="wait-field">
+          <div class="wait-title-chips" role="group" aria-label="Xưng hô">
+            <button type="button" class="wait-chip" data-title="Anh" aria-pressed="false" onclick="selectWaitTitle(this)">Anh</button>
+            <button type="button" class="wait-chip" data-title="Chị" aria-pressed="false" onclick="selectWaitTitle(this)">Chị</button>
+            <button type="button" class="wait-chip" data-title="Bạn" aria-pressed="false" onclick="selectWaitTitle(this)">Bạn</button>
+            <button type="button" class="wait-chip" data-title="Khác" aria-pressed="false" onclick="selectWaitTitle(this)">Tự nhập</button>
+          </div>
+          <input id="waitTitleCustom" type="text" maxlength="20" placeholder="Nhập cách xưng hô (vd: em, cô, chú...)" hidden>
+        </div>
+        <div class="wait-field">
+          <label for="waitCustomerName" class="wait-label">Tên của bạn</label>
+          <input id="waitCustomerName" type="text" autocomplete="name" maxlength="60" placeholder="Tên để tiệm tiện xưng hô">
+        </div>
+        <div class="wait-field">
+          <label for="waitPhone" class="wait-label">Số Zalo</label>
+          <input id="waitPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="Số Zalo của bạn">
+        </div>
         <p id="waitError" role="alert"></p>
         <div class="wait-actions"><button type="button" onclick="waitDialog.close()">Để sau</button><button type="submit" id="waitSend" class="wait-primary">Nhắn mình nhé</button></div>
       </form>
       <div id="waitDone" role="status" hidden>
-        <p><strong>Tiệm nhận được số của bạn rồi ạ.</strong></p>
+        <p><strong id="waitDoneHeading">Tiệm nhận được thông tin rồi ạ.</strong></p>
         <p id="waitDoneText"></p>
         <div class="wait-actions"><button type="button" class="wait-primary" onclick="waitDialog.close()">Xong</button></div>
       </div>
@@ -981,6 +997,16 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         </div>
 
         <form id="checkoutForm" style="display:none; flex-direction:column; gap:11px;" onsubmit="submitOrder(event)">
+          <div class="form-group">
+            <div class="wait-title-chips" role="group" aria-label="Xưng hô">
+              <button type="button" class="wait-chip cust-title-chip" data-title="Anh" aria-pressed="false" onclick="selectCustTitle(this)">Anh</button>
+              <button type="button" class="wait-chip cust-title-chip" data-title="Chị" aria-pressed="false" onclick="selectCustTitle(this)">Chị</button>
+              <button type="button" class="wait-chip cust-title-chip" data-title="Bạn" aria-pressed="false" onclick="selectCustTitle(this)">Bạn</button>
+              <button type="button" class="wait-chip cust-title-chip" data-title="Khác" aria-pressed="false" onclick="selectCustTitle(this)">Tự nhập</button>
+            </div>
+            <input type="text" id="custTitleCustom" class="form-input" maxlength="20" placeholder="Nhập cách xưng hô (vd: em, cô, chú...)" oninput="saveCustomerDraft()" style="margin-top:8px;" hidden />
+          </div>
+
           <div class="form-group">
             <label for="custName">Tên người nhận *</label>
             <input type="text" id="custName" class="form-input" placeholder="Nhập họ tên" oninput="saveCustomerDraft()" required />
@@ -1671,9 +1697,46 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       saveCustomerDraft();
     }
 
+    let custSelectedTitle = "";
+    function selectCustTitle(btn) {
+      const value = btn.dataset.title || "";
+      const already = btn.getAttribute("aria-pressed") === "true";
+      custSelectedTitle = already ? "" : value;
+      document.querySelectorAll(".cust-title-chip").forEach(el => {
+        el.setAttribute("aria-pressed", el === btn && !already ? "true" : "false");
+      });
+      const customInp = document.getElementById("custTitleCustom");
+      if (customInp) {
+        if (custSelectedTitle === "Khác") {
+          customInp.hidden = false;
+          customInp.focus();
+        } else {
+          customInp.hidden = true;
+        }
+      }
+      saveCustomerDraft();
+    }
+    function applyCustTitleDraft(mode, customValue) {
+      custSelectedTitle = String(mode || "");
+      document.querySelectorAll(".cust-title-chip").forEach(el => {
+        el.setAttribute("aria-pressed", el.dataset.title === custSelectedTitle ? "true" : "false");
+      });
+      const customInp = document.getElementById("custTitleCustom");
+      if (customInp) {
+        customInp.hidden = custSelectedTitle !== "Khác";
+        if (customValue !== undefined) customInp.value = String(customValue || "");
+      }
+    }
+    function getCustTitle() {
+      if (custSelectedTitle === "Khác") return (document.getElementById("custTitleCustom")?.value || "").trim().slice(0, 20);
+      return custSelectedTitle;
+    }
+
     function saveCustomerDraft() {
       try {
         const draft = {
+          customerTitleMode: custSelectedTitle,
+          customerTitleCustom: document.getElementById("custTitleCustom")?.value || "",
           customerName: document.getElementById("custName")?.value || "",
           phone: document.getElementById("custPhone")?.value || "",
           address: document.getElementById("custAddress")?.value || "",
@@ -1700,6 +1763,9 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
           updateSocialPlatformUi(true);
           handleBackupPlatformChange(true);
           return;
+        }
+        if (draft.customerTitleMode !== undefined) {
+          applyCustTitleDraft(draft.customerTitleMode, draft.customerTitleCustom || "");
         }
         if (draft.customerName && document.getElementById("custName")) {
           document.getElementById("custName").value = draft.customerName;
@@ -3093,12 +3159,36 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     }
 
     let waitTarget = null;
+    let waitSelectedTitle = "";
+    function selectWaitTitle(btn) {
+      const value = btn.dataset.title || "";
+      const already = btn.getAttribute("aria-pressed") === "true";
+      waitSelectedTitle = already ? "" : value;
+      document.querySelectorAll("#waitDialog .wait-chip").forEach(el => {
+        el.setAttribute("aria-pressed", el === btn && !already ? "true" : "false");
+      });
+      const customInp = document.getElementById("waitTitleCustom");
+      if (waitSelectedTitle === "Khác") {
+        customInp.hidden = false;
+        customInp.focus();
+      } else {
+        customInp.hidden = true;
+      }
+    }
+    function getWaitCustomerTitle() {
+      if (waitSelectedTitle === "Khác") return document.getElementById("waitTitleCustom").value.trim().slice(0, 20);
+      return waitSelectedTitle;
+    }
     function openWaitDialog(id, name) {
       waitTarget = { id, name };
       document.getElementById("waitName").textContent = name;
       document.getElementById("waitForm").hidden = false;
       document.getElementById("waitDone").hidden = true;
       document.getElementById("waitError").textContent = "";
+      waitSelectedTitle = "";
+      document.querySelectorAll("#waitDialog .wait-chip").forEach(el => el.setAttribute("aria-pressed", "false"));
+      document.getElementById("waitTitleCustom").hidden = true;
+      document.getElementById("waitTitleCustom").value = "";
       document.getElementById("waitDialog").showModal();
     }
 
@@ -3106,9 +3196,17 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       e.preventDefault();
       const target = waitTarget;
       const inp = document.getElementById("waitPhone");
+      const nameInp = document.getElementById("waitCustomerName");
       const btn = document.getElementById("waitSend");
       const err = document.getElementById("waitError");
+      const customerTitle = getWaitCustomerTitle();
+      const customerName = nameInp.value.trim().slice(0, 60);
       const phone = inp.value.replace(/[\s.-]/g, "").replace(/^\+?84/, "0");
+      if (waitSelectedTitle === "Khác" && !customerTitle) {
+        err.textContent = "Bạn nhập cách xưng hô giúp tiệm hoặc chọn mục khác nhé.";
+        document.getElementById("waitTitleCustom").focus();
+        return;
+      }
       if (!/^0\d{9}$/.test(phone)) {
         err.textContent = "Bạn xem lại giúp tiệm nhé, số Zalo gồm 10 chữ số và bắt đầu bằng 0.";
         inp.focus();
@@ -3121,11 +3219,24 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
           keepalive: true,
-          body: JSON.stringify({ action: "register_waitlist", waitlist: { productId: target.id, productName: target.name, contactType: "Zalo", contactValue: phone } })
+          body: JSON.stringify({
+            action: "register_waitlist",
+            waitlist: {
+              productId: target.id,
+              productName: target.name,
+              customerTitle,
+              customerName,
+              contactType: "Zalo",
+              contactValue: phone
+            }
+          })
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "Chưa gửi được, bạn thử lại nhé.");
-        document.getElementById("waitDoneText").textContent = `Khi ${target.name} về, tiệm sẽ nhắn Zalo cho bạn theo số ${phone}.`;
+        const pronoun = customerTitle ? customerTitle.toLowerCase() : "bạn";
+        const greeting = customerName ? (customerTitle ? `${pronoun} ${customerName}` : customerName) : pronoun;
+        document.getElementById("waitDoneHeading").textContent = `Tiệm nhận được thông tin của ${greeting} rồi ạ.`;
+        document.getElementById("waitDoneText").textContent = `Khi ${target.name} về, tiệm sẽ nhắn Zalo cho ${greeting} theo số ${phone}.`;
         document.getElementById("waitForm").hidden = true;
         document.getElementById("waitDone").hidden = false;
       } catch (ex) {
@@ -3821,8 +3932,16 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         ? (document.getElementById("custBackupHandle")?.value.trim() || "")
         : "";
 
+      const customerTitle = getCustTitle();
+      if (custSelectedTitle === "Khác" && !customerTitle) {
+        showToast("Bạn nhập cách xưng hô giúp tiệm hoặc chọn mục khác nhé.");
+        document.getElementById("custTitleCustom")?.focus();
+        return;
+      }
+
       const requestIdKey = "tiemgiay_checkout_request_v2";
       const orderPayload = {
+        customerTitle,
         customerName: document.getElementById("custName").value.trim(),
         phone: rawPhone,
         address: document.getElementById("custAddress").value.trim(),
@@ -3928,9 +4047,14 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
               : (data.hasPreorder || hasPreorder
                 ? `\n(Đơn có sản phẩm đặt làm thủ công — tiệm sẽ hoàn thiện và giao chung sau 1–3 tuần ạ.)`
                 : ""));
+          const orderPronoun = orderPayload.customerTitle ? orderPayload.customerTitle.toLowerCase() : "bạn";
+          const orderPronounCap = orderPronoun.charAt(0).toUpperCase() + orderPronoun.slice(1);
+          const orderGreeting = orderPayload.customerName
+            ? (orderPayload.customerTitle ? `${orderPronoun} ${orderPayload.customerName}` : orderPayload.customerName)
+            : orderPronoun;
           const confirmMsg = selectedCheckoutPayment === "Chuyển khoản trước"
-            ? `Cảm ơn ${orderPayload.customerName}! Đơn hàng #${data.orderId} (${formatVND(finalChargedTotal)}) đã được ghi nhận.\nBạn quét mã VietQR bên dưới để thanh toán, sau đó bấm xác nhận để tiệm gói hàng nhé!${preorderTail}`
-            : `Cảm ơn ${orderPayload.customerName}! Đơn hàng #${data.orderId} (${formatVND(finalChargedTotal)} - Thanh toán COD) đã được gửi về tiệm.\nTiệm sẽ nhắn xác nhận lại qua ${orderPayload.platform} (${savedSocialDisplay}) trước khi gói hàng nhé!${preorderTail}`;
+            ? `Cảm ơn ${orderGreeting}! Đơn hàng #${data.orderId} (${formatVND(finalChargedTotal)}) đã được ghi nhận.\n${orderPronounCap} quét mã VietQR bên dưới để thanh toán, sau đó bấm xác nhận để tiệm gói hàng nhé!${preorderTail}`
+            : `Cảm ơn ${orderGreeting}! Đơn hàng #${data.orderId} (${formatVND(finalChargedTotal)} - Thanh toán COD) đã được gửi về tiệm.\nTiệm sẽ nhắn xác nhận lại qua ${orderPayload.platform} (${savedSocialDisplay}) trước khi gói hàng nhé!${preorderTail}`;
           appendBotMessage(confirmMsg);
 
           if (selectedCheckoutPayment === "Chuyển khoản trước") {
@@ -5164,16 +5288,23 @@ html body :is(.btn-order:not(.secondary),.submit-order-btn,.send-btn,.cat-pill.a
 </script>
 <style id="chinh-sua-giao-dien">
 .wait-bell { flex:0 0 44px; align-self:center; display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:50%; border:1px solid rgba(var(--son-rgb),.3); background:transparent; color:var(--son-d); cursor:pointer; }
-.wait-dialog { width:min(340px,calc(100vw - 32px)); }
+.wait-dialog { width:min(360px,calc(100vw - 32px)); }
 .wait-body { padding:18px 18px 16px; overflow:auto; }
 .wait-body h3 { margin:0 0 6px; font-family:"Lora",serif; font-size:16px; font-weight:600; line-height:1.4; color:var(--primary); }
-.wait-body label, #waitDone p { display:block; margin:0; font-size:13px; line-height:1.6; color:var(--text-muted); }
+.wait-body .wait-intro, #waitDone p { display:block; margin:0; font-size:13px; line-height:1.6; color:var(--text-muted); }
+.wait-field { margin-top:12px; }
+.wait-body .wait-label { display:block; margin:0 0 6px; font-size:12.5px; font-weight:500; line-height:1.4; color:var(--text-muted); }
+.wait-title-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.wait-chip { min-height:34px; padding:0 13px; border-radius:999px; border:1px solid rgba(var(--son-rgb),.24); background:rgba(255,255,255,.55); color:var(--ink); font:inherit; font-size:13px; font-weight:500; cursor:pointer; transition:background-color .16s ease, border-color .16s ease, color .16s ease; }
+.wait-chip:hover { border-color:rgba(var(--son-rgb),.45); }
+.wait-chip[aria-pressed="true"] { background:var(--son); border-color:var(--son); color:#fff; font-weight:600; }
 #waitDone strong { font-weight:600; color:var(--ink); }
 /* chữ nhập giữ 16px để iPhone không tự phóng to */
-.wait-body input { box-sizing:border-box; width:100%; height:42px; margin-top:12px; padding:0 14px; font:inherit; font-size:16px; border-radius:12px; border:1px solid rgba(var(--son-rgb),.2); background:rgba(255,255,255,.6); color:var(--ink); outline:none; transition:border-color .18s ease, box-shadow .18s ease; }
+.wait-body input { box-sizing:border-box; width:100%; height:42px; margin-top:0; padding:0 14px; font:inherit; font-size:16px; border-radius:12px; border:1px solid rgba(var(--son-rgb),.2); background:rgba(255,255,255,.6); color:var(--ink); outline:none; transition:border-color .18s ease, box-shadow .18s ease; }
+#waitTitleCustom { margin-top:8px; }
 .wait-body input::placeholder { font-size:13px; color:var(--text-muted); opacity:.65; }
 .wait-body input:focus { border-color:rgba(var(--son-rgb),.55); box-shadow:0 0 0 3px rgba(var(--son-rgb),.12); }
-#waitError { min-height:18px; margin:4px 0 0; color:var(--son-d); font-size:12px; line-height:1.5; }
+#waitError { min-height:18px; margin:6px 0 0; color:var(--son-d); font-size:12px; line-height:1.5; }
 .wait-actions { display:flex; justify-content:flex-end; gap:6px; margin-top:6px; }
 .wait-actions button { min-height:36px; padding:0 16px; border-radius:999px; border:1px solid transparent; background:transparent; color:var(--text-muted); font:inherit; font-size:13px; font-weight:500; cursor:pointer; }
 .wait-actions .wait-primary { background:var(--son); border-color:var(--son); color:#fff; font-weight:600; }
