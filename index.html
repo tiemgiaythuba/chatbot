@@ -897,13 +897,13 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     <div class="wait-body">
       <h3 id="waitName"></h3>
       <form id="waitForm" onsubmit="submitWaitlist(event)" novalidate>
-        <label for="waitPhone">Giấy đang hết. Để lại số Zalo, có hàng tiệm sẽ nhắn bạn.</label>
-        <input id="waitPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="0901234567">
+        <label for="waitPhone">Mẫu giấy này đang tạm hết. Bạn gửi tiệm số Zalo nhé, khi giấy về tiệm sẽ nhắn bạn ngay.</label>
+        <input id="waitPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="Số Zalo của bạn">
         <p id="waitError" role="alert"></p>
-        <div class="wait-actions"><button type="button" onclick="waitDialog.close()">Đóng</button><button type="submit" id="waitSend" class="wait-primary">Gửi số Zalo</button></div>
+        <div class="wait-actions"><button type="button" onclick="waitDialog.close()">Để sau</button><button type="submit" id="waitSend" class="wait-primary">Nhắn mình nhé</button></div>
       </form>
       <div id="waitDone" role="status" hidden>
-        <p><strong>Đã nhận số của bạn.</strong></p>
+        <p><strong>Tiệm nhận được số của bạn rồi ạ.</strong></p>
         <p id="waitDoneText"></p>
         <div class="wait-actions"><button type="button" class="wait-primary" onclick="waitDialog.close()">Xong</button></div>
       </div>
@@ -3110,7 +3110,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       const err = document.getElementById("waitError");
       const phone = inp.value.replace(/[\s.-]/g, "").replace(/^\+?84/, "0");
       if (!/^0\d{9}$/.test(phone)) {
-        err.textContent = "Số Zalo cần đủ 10 chữ số, bắt đầu bằng 0.";
+        err.textContent = "Bạn xem lại giúp tiệm nhé, số Zalo gồm 10 chữ số và bắt đầu bằng 0.";
         inp.focus();
         return;
       }
@@ -3125,14 +3125,14 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "Chưa gửi được, bạn thử lại nhé.");
-        document.getElementById("waitDoneText").textContent = `Khi ${target.name} có hàng, tiệm sẽ nhắn Zalo tới số ${phone}.`;
+        document.getElementById("waitDoneText").textContent = `Khi ${target.name} về, tiệm sẽ nhắn Zalo cho bạn theo số ${phone}.`;
         document.getElementById("waitForm").hidden = true;
         document.getElementById("waitDone").hidden = false;
       } catch (ex) {
         err.textContent = ex instanceof TypeError ? "Lỗi kết nối, bạn thử lại nhé." : ex.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Gửi số Zalo";
+        btn.textContent = "Nhắn mình nhé";
       }
     }
 
@@ -5164,14 +5164,19 @@ html body :is(.btn-order:not(.secondary),.submit-order-btn,.send-btn,.cat-pill.a
 </script>
 <style id="chinh-sua-giao-dien">
 .wait-bell { flex:0 0 44px; align-self:center; display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:50%; border:1px solid rgba(var(--son-rgb),.3); background:transparent; color:var(--son-d); cursor:pointer; }
-.wait-dialog { width:min(380px,calc(100vw - 24px)); }
-.wait-body { padding:20px; overflow:auto; }
-.wait-body h3 { margin:0 0 8px; }
-.wait-body input { box-sizing:border-box; width:100%; margin-top:10px; padding:12px 14px; font:inherit; font-size:16px; border-radius:12px; border:1px solid rgba(var(--son-rgb),.3); background:rgba(255,255,255,.7); color:var(--ink); }
-#waitError { min-height:20px; margin:6px 0; color:var(--son-d); font-size:13px; }
-.wait-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:8px; }
-.wait-actions button { min-height:40px; padding:0 18px; border-radius:999px; border:1px solid rgba(var(--son-rgb),.3); background:transparent; color:var(--ink); font:inherit; cursor:pointer; }
-.wait-actions .wait-primary { background:var(--son); border-color:var(--son); color:#fff; }
+.wait-dialog { width:min(340px,calc(100vw - 32px)); }
+.wait-body { padding:18px 18px 16px; overflow:auto; }
+.wait-body h3 { margin:0 0 6px; font-family:"Lora",serif; font-size:16px; font-weight:600; line-height:1.4; color:var(--primary); }
+.wait-body label, #waitDone p { display:block; margin:0; font-size:13px; line-height:1.6; color:var(--text-muted); }
+#waitDone strong { font-weight:600; color:var(--ink); }
+/* chữ nhập giữ 16px để iPhone không tự phóng to */
+.wait-body input { box-sizing:border-box; width:100%; height:42px; margin-top:12px; padding:0 14px; font:inherit; font-size:16px; border-radius:12px; border:1px solid rgba(var(--son-rgb),.2); background:rgba(255,255,255,.6); color:var(--ink); outline:none; transition:border-color .18s ease, box-shadow .18s ease; }
+.wait-body input::placeholder { font-size:13px; color:var(--text-muted); opacity:.65; }
+.wait-body input:focus { border-color:rgba(var(--son-rgb),.55); box-shadow:0 0 0 3px rgba(var(--son-rgb),.12); }
+#waitError { min-height:18px; margin:4px 0 0; color:var(--son-d); font-size:12px; line-height:1.5; }
+.wait-actions { display:flex; justify-content:flex-end; gap:6px; margin-top:6px; }
+.wait-actions button { min-height:36px; padding:0 16px; border-radius:999px; border:1px solid transparent; background:transparent; color:var(--text-muted); font:inherit; font-size:13px; font-weight:500; cursor:pointer; }
+.wait-actions .wait-primary { background:var(--son); border-color:var(--son); color:#fff; font-weight:600; }
 /* Nút tròn */
 html body .header .header-actions .header-icon-btn { border-radius:50%; }
 html body .hd-search { border-radius:999px; }
@@ -5188,6 +5193,12 @@ body:has(#fxGreet) .header .brand-sub, body:has(#shopNotice:not([hidden])) .head
 .view-panel::-webkit-scrollbar-track:vertical { margin:var(--hd) 0 12px; }
 #shopNotice:not([hidden]) ~ .view-panel::-webkit-scrollbar-track:vertical { margin-top:12px; }
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-width:thin; scrollbar-color:rgba(var(--son-rgb),.3) transparent; } }
+</style>
+<style id="mot-vien-o-nhap">
+/* Mỗi ô nhập chỉ một viền. Đường bao trong suốt vẫn hiện ở chế độ tương phản cao. */
+html body :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="color"],[type="button"],[type="submit"]),textarea,select):focus { outline:2px solid transparent !important; }
+html body :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="color"],[type="button"],[type="submit"]),textarea,select):not(#productSearch,#hdSearch,#adminFloatingSearchInput):focus { border-color:var(--son) !important; box-shadow:0 0 0 3px rgba(var(--son-rgb),.14) !important; }
+#productSearch:focus, #hdSearch:focus, #adminFloatingSearchInput:focus { box-shadow:none !important; }
 </style>
 </body>
 </html>
