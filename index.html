@@ -5618,5 +5618,38 @@ html body #checkoutForm .form-input { font-size:15px; font-weight:400; }
   else init();
 })();
 </script>
+<style id="cart-drawer-glass-parity">
+/* Đồng bộ độ trong & độ bóng kính lỏng của Giỏ hàng với cửa sổ Giao hàng & đổi trả / admin */
+html body #cartDrawer.has-items {
+  padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));
+}
+html body #cartDrawer .drawer-panel:has(.contact-channel-menu)::before {
+  background:rgba(255,252,247,var(--ga,.46)) !important;
+  -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8) !important;
+  backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(1.8) !important;
+  border-radius:inherit;
+}
+html body #cartDrawer .drawer-panel {
+  border:var(--rim,1px solid rgba(255,255,255,.9)) !important;
+  box-shadow:var(--halo),0 14px 40px rgba(43,36,32,.18) !important;
+}
+
+/* Giảm độ đặc các thẻ lồng bên trong giỏ để không bị trắng chồng trắng */
+html body #cartDrawer :is(.cart-item,.voucher-card,.summary-card),
+html body #cartDrawer #freeshipProgressBox > div,
+html body #cartDrawer #freeshipProgressBox [style*="background:var(--bg-surface)"],
+html body #cartDrawer #cartSummaryBox [style*="background:var(--bg-surface)"] {
+  background:linear-gradient(160deg,rgba(255,255,255,.32),rgba(255,255,255,.14)) !important;
+  border:1px solid rgba(255,255,255,.78) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 1px rgba(var(--son-rgb,181,72,47),.08),0 6px 18px rgba(72,45,32,.06) !important;
+}
+
+/* Ô nhập & nút xổ trong giỏ đồng bộ trong trẻo, dễ đọc */
+html body #cartDrawer :is(input.form-input,textarea.form-input,.form-select,.form-textarea,.tg-select-trigger,.contact-channel-trigger,.qty-btn) {
+  background:linear-gradient(160deg,rgba(255,255,255,.46),rgba(255,255,255,.22)) !important;
+  border:1px solid rgba(255,255,255,.86) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.88),0 0 0 1px rgba(var(--son-rgb,181,72,47),.10),0 4px 14px rgba(72,45,32,.05) !important;
+}
+</style>
 </body>
 </html>
