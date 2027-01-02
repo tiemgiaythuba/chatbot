@@ -2306,16 +2306,38 @@ function openInfo(id){
     }
 
     let feedbackLoadFailed = false;
+    // ===== Ảnh trang chủ lấy từ thư mục trên GitHub =====
+    const GH_OWNER = "TEN_TAI_KHOAN"; // sửa thành tên tài khoản GitHub
+    const GH_REPO = "TEN_REPO";       // sửa thành tên repo (phải là repo Public)
+    const GH_FOLDER = "home";         // thư mục chứa ảnh trang chủ
+    let githubImages = null;          // null = đang tải
+
+    async function loadGithubImages() {
+      const cacheKey = "tg_home_images";
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FOLDER}`);
+        if (!res.ok) throw new Error("GitHub " + res.status);
+        githubImages = (await res.json())
+          .filter(f => f.type === "file" && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.name))
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+          .map(f => f.download_url);
+        try { localStorage.setItem(cacheKey, JSON.stringify(githubImages)); } catch (e) {}
+      } catch (err) {
+        console.warn("Không lấy được ảnh từ GitHub:", err);
+        try { githubImages = JSON.parse(localStorage.getItem(cacheKey) || "[]"); } catch (e) { githubImages = []; }
+      }
+      renderHome();
+    }
+    document.addEventListener("DOMContentLoaded", loadGithubImages);
+
     function renderHome() {
       const split = p => (Array.isArray(p.imageUrls) && p.imageUrls.length ? p.imageUrls : String(p.imageUrl || "").split(/[\n,]+/)).map(u => String(u || "").trim()).filter(Boolean);
       const all = (products || []).filter(p => p && p.visible !== false && split(p).length);
       const picked = all.filter(p => p.homeFeatured === true);
       let list = (picked.length ? picked : all).slice(0, 8);
-      const chosen = (window.homeSlides || []).map(x => {
-        const p = all.find(a => String(a.id) === String(x.id));
-        return p && x.u ? { ...p, imageUrls: [x.u] } : null;
-      }).filter(Boolean);
-      if (chosen.length) list = chosen;
+      // Có ảnh trong thư mục GitHub thì dùng; chưa có thì dùng ảnh sản phẩm như cũ
+      if (githubImages === null) list = [];
+      else if (githubImages.length) list = githubImages.map((u, i) => ({ id: "gh" + i, name: "", imageUrls: [u] }));
       const strip = document.getElementById("homeStrip"), dots = document.getElementById("homeDots");
       const key = list.map(p => p.id + split(p)[0]).join("|");
       if (strip.dataset.key !== key || !list.length) {
@@ -2323,11 +2345,12 @@ function openInfo(id){
         strip.replaceChildren(...(list.length > 1 ? [0, 1, 2] : [1]).flatMap(copy => list.map(p => {
           const b = document.createElement("button"), im = document.createElement("img"), t = document.createElement("span");
           b.type = "button"; b.className = "home-item"; im.src = split(p)[0]; im.alt = ""; t.textContent = p.name || "";
-          b.append(im, t);
+          b.append(im); if (p.name) b.append(t);
 if (copy !== 1) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
           b.onclick = () => {
             switchView("catalog");
             const q = document.getElementById("productSearch");
+            if (!p.name) return;
             q.value = p.name; q.dispatchEvent(new Event("input", { bubbles: true }));
           };
           return b;
