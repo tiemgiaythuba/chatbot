@@ -5718,5 +5718,16 @@ html body :is(#checkoutForm,#waitForm) :is(input:not([type="checkbox"],[type="ra
 html body :is(#checkoutForm,#waitForm) :is(input:focus,.tg-select.open .tg-select-trigger,.tg-select-trigger:focus-visible) { border-color:var(--son)!important; }
 html body .tg-select-menu.tg-select-menu { border-radius:16px!important; box-shadow:var(--vong),0 12px 32px rgba(43,36,32,.16)!important; }
 </style>
+<style id="vien-header-menu">
+/* Header, menu xổ và nút nổi dùng cùng chuẩn viền với cửa sổ: viền trắng mảnh + một vòng rất nhạt */
+html body .header.header::before { border:var(--vien)!important; border-radius:22px!important; box-shadow:var(--vong),0 8px 22px rgba(43,36,32,.10)!important; }
+html body :is(.more-menu,.catalog-sort-menu,.contact-channel-menu,.floating-cat-menu,.tg-select-menu).more-menu,
+html body .catalog-sort-menu.catalog-sort-menu, html body .contact-channel-menu.contact-channel-menu,
+html body .floating-cat-menu.floating-cat-menu, html body .tg-select-menu.tg-select-menu { border:var(--vien)!important; border-radius:16px!important; box-shadow:var(--vong),0 12px 32px rgba(43,36,32,.16)!important; }
+html body div.toast.toast:not([data-kind="error"]) { border:var(--vien)!important; box-shadow:var(--vong),0 12px 32px rgba(43,36,32,.16)!important; }
+html body .header .header-actions .header-icon-btn.header-icon-btn,
+html body .floating-cat-btn.floating-cat-btn { border:var(--vien)!important; box-shadow:var(--vong),0 4px 14px rgba(72,45,32,.08)!important; }
+html body .floating-cat-menu .floating-cat-item.floating-cat-item { border-radius:999px!important; }
+</style>
 </body>
 </html>
