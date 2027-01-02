@@ -2313,7 +2313,17 @@ function openInfo(id){
     let githubImages = null;          // null = đang tải
 
     async function loadGithubImages() {
-      const cacheKey = "tg_home_images";
+      const cacheKey = "tg_home_images", timeKey = "tg_home_images_at";
+      // Danh sách đã lưu chưa quá 10 phút thì dùng lại, không gọi GitHub
+      try {
+        const saved = JSON.parse(localStorage.getItem(cacheKey) || "null");
+        const age = Date.now() - Number(localStorage.getItem(timeKey) || 0);
+        if (Array.isArray(saved) && saved.length && age >= 0 && age < 10 * 60 * 1000) {
+          githubImages = saved;
+          renderHome();
+          return;
+        }
+      } catch (e) {}
       try {
         const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FOLDER}`);
         if (!res.ok) throw new Error("GitHub " + res.status);
@@ -2321,7 +2331,7 @@ function openInfo(id){
           .filter(f => f.type === "file" && /\.(jpe?g|png|webp|gif|avif)$/i.test(f.name))
           .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
           .map(f => f.download_url);
-        try { localStorage.setItem(cacheKey, JSON.stringify(githubImages)); } catch (e) {}
+        try { localStorage.setItem(cacheKey, JSON.stringify(githubImages)); localStorage.setItem(timeKey, String(Date.now())); } catch (e) {}
       } catch (err) {
         console.warn("Không lấy được ảnh từ GitHub:", err);
         try { githubImages = JSON.parse(localStorage.getItem(cacheKey) || "[]"); } catch (e) { githubImages = []; }
