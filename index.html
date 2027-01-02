@@ -882,7 +882,7 @@ html body :is(#policyDialog,#infoDialog) .policy-body details > :not(summary):no
 .foot-contact div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
 .foot-contact div a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:var(--vien);background:rgba(255,255,255,.5);color:var(--primary);font-weight:600;text-decoration:none}
 </style>
-<div class="foot-owner"><b>Tiệm giấy Thứ Ba</b> · Chủ sở hữu: Trần Đình Hoàng Bảo · MST: 046094014785 · Địa chỉ: thôn Phụng Hưng, xã Vinh Lộc, TP. Huế · ĐT/Zalo: <a href="tel:0982325823">0982 325 823</a> · Hỗ trợ: 8:00–21:00 hằng ngày</div>
+<div class="foot-owner">© <span class="foot-year">2027</span> <b>Tiệm giấy Thứ Ba</b> · Chủ sở hữu: Trần Đình Hoàng Bảo · MST: 046094014785 · Địa chỉ: thôn Phụng Hưng, xã Vinh Lộc, TP. Huế · ĐT/Zalo: <a href="tel:0982325823">0982 325 823</a> · Hỗ trợ: 8:00–21:00 hằng ngày</div>
 </footer>
 </section>
     <section class="view-panel" id="viewCatalog">
@@ -924,7 +924,7 @@ html body :is(#policyDialog,#infoDialog) .policy-body details > :not(summary):no
 <button type="button" onclick="openInfo('complain')">Khiếu nại</button>
 </nav>
 <div class="foot-row"><div class="foot-badge"><!-- Gắn biểu tượng "Đã thông báo" vào đúng trong ô này sau khi được xác nhận --></div><div class="foot-contact"><b>Liên hệ</b><a class="mail" href="mailto:tiemgiaythuba@gmail.com">tiemgiaythuba@gmail.com</a><div><a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="icons/instagram.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Instagram</span></a><a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="icons/facebook.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Facebook</span></a><a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer" aria-label="Threads"><img src="icons/threads.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Threads</span></a><a href="https://zalo.me/0982325823" target="_blank" rel="noopener noreferrer" aria-label="Zalo"><img src="icons/zalo.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Zalo</span></a></div></div></div>
-<div class="foot-owner"><b>Tiệm giấy Thứ Ba</b> · Chủ sở hữu: Trần Đình Hoàng Bảo · MST: 046094014785 · Địa chỉ: thôn Phụng Hưng, xã Vinh Lộc, TP. Huế · ĐT/Zalo: <a href="tel:0982325823">0982 325 823</a> · Hỗ trợ: 8:00–21:00 hằng ngày</div>
+<div class="foot-owner">© <span class="foot-year">2027</span> <b>Tiệm giấy Thứ Ba</b> · Chủ sở hữu: Trần Đình Hoàng Bảo · MST: 046094014785 · Địa chỉ: thôn Phụng Hưng, xã Vinh Lộc, TP. Huế · ĐT/Zalo: <a href="tel:0982325823">0982 325 823</a> · Hỗ trợ: 8:00–21:00 hằng ngày</div>
 </footer>
 </div>
     </section>
@@ -6251,5 +6251,6 @@ html body #viewHome .home-item span:not(#_):not(#_):not(#_):not(#_) { border:var
   openFromHash();
 })();
 </script>
+<script>document.querySelectorAll('.foot-year').forEach(function(e){e.textContent=new Date().getFullYear()});</script>
 </body>
 </html>
