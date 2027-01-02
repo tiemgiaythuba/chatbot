@@ -5729,5 +5729,30 @@ html body .header .header-actions .header-icon-btn.header-icon-btn,
 html body .floating-cat-btn.floating-cat-btn { border:var(--vien)!important; box-shadow:var(--vong),0 4px 14px rgba(72,45,32,.08)!important; }
 html body .floating-cat-menu .floating-cat-item.floating-cat-item { border-radius:999px!important; }
 </style>
+<style id="mot-net-vien">
+/* Một chuẩn viền cho toàn trang: một nét mảnh đều bốn cạnh, không viền trắng chồng, không vòng ngoài */
+:root { --net:rgba(var(--son-rgb),.15); --vien:1px solid var(--net); --rim:1px solid var(--net); --vong:0 0 0 0 transparent; --halo:0 1px 4px rgba(72,45,32,.06); --halo-son:0 2px 8px rgba(var(--son-rgb),.20); }
+
+/* Thẻ, khung, cửa sổ, menu */
+html body :is(.product-card,.mix-card,.cart-item,.voucher-card,.summary-card,.vietqr-box,.lookup-card,.feedback-card,.mini-prod-card,.social-box,.buyer-guide-step,.buyer-guide-tool,.promo-banner,.ai-notice-bar,.msg-row.bot .msg-bubble,.preorder-notice-box,.policy-quick,.buyer-guide,.policy-dialog,.drawer-panel,.more-menu,.catalog-sort-menu,.contact-channel-menu,.floating-cat-menu,.tg-select-menu,div.toast:not([data-kind="error"])):not(#_):not(#_):not(#_) { border:var(--vien)!important; box-shadow:0 2px 10px rgba(72,45,32,.06)!important; }
+html body :is(.buyer-guide,.policy-dialog,.drawer-panel,.more-menu,.catalog-sort-menu,.contact-channel-menu,.floating-cat-menu,.tg-select-menu,div.toast):not(#_):not(#_):not(#_) { box-shadow:0 10px 28px rgba(43,36,32,.12)!important; }
+html body .header:not(#_):not(#_):not(#_)::before { border:var(--vien)!important; box-shadow:0 2px 10px rgba(72,45,32,.07)!important; }
+
+/* Ô tìm, ô nhập, ô chọn, nút phụ, thẻ danh mục */
+html body :is(.hd-search,input.form-input,textarea.form-input,.form-select,.form-textarea,.chat-input,.wait-body input,#checkoutForm input:not([type="checkbox"],[type="radio"]),.tg-select-trigger,.contact-channel-trigger,.catalog-sort-trigger,.cat-pill:not(.active),.chip,.catalog-refresh-btn,.header-icon-btn:not(.cart-trigger),.floating-cat-btn,.btn-order.secondary,.catalog-stock-toggle:not(.active),.pay-choice-btn:not(.active),.qty-btn,.mix-step-btn,.close-btn,.buyer-guide-close,.social-btn:not(:hover)):not(#_):not(#_):not(#_) { border:var(--vien)!important; box-shadow:0 1px 4px rgba(72,45,32,.05)!important; }
+
+/* Nút tô màu: bỏ vệt trắng ở mép trên */
+html body :is(.btn-order:not(.secondary),.submit-order-btn,.send-btn,.cat-pill.active,.order-confirm-cta,.buyer-guide-start,.buyer-guide-chat,.feedback-cart-btn,.header .cart-trigger,.btn-add-mini):not(#_):not(#_):not(#_) { border-color:transparent!important; background-origin:border-box!important; box-shadow:0 2px 8px rgba(var(--son-rgb),.22)!important; }
+html body .catalog-qty-btn:not(#_):not(#_):not(#_) { box-shadow:0 1px 4px rgba(72,45,32,.07)!important; }
+
+/* Khối gợi ý Freeship trong giỏ */
+html body #cartDrawer #freeshipProgressBox div[style*="border"]:not(#_):not(#_):not(#_) { border-width:1px!important; box-shadow:none!important; }
+
+/* Giữ viền nhấn khi đang nhập, đang mở hoặc được chọn bằng bàn phím */
+html body :is(input:not([type="checkbox"],[type="radio"]),textarea,select):not(#productSearch,#hdSearch):focus:not(#_):not(#_):not(#_),
+html body .tg-select.open .tg-select-trigger:not(#_):not(#_):not(#_),
+html body .hd-search:focus-within:not(#_):not(#_):not(#_) { border-color:var(--son)!important; }
+html body :is(button,[role="button"]):focus-visible:not(#_):not(#_):not(#_) { outline:1.5px solid var(--son); outline-offset:2px; }
+</style>
 </body>
 </html>
