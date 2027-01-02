@@ -832,7 +832,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
   </div>
 
   <!-- Chính sách giao hàng & đổi trả -->
-  <dialog class="policy-dialog" id="policyDialog" aria-labelledby="policyTitle">
+  <dialog class="policy-dialog" id="policyDialog" tabindex="-1" autofocus aria-labelledby="policyTitle">
     <div class="policy-head">
       <h2 id="policyTitle">Giao hàng &amp; đổi trả</h2>
       <button type="button" class="close-btn" aria-label="Đóng chính sách" onclick="closePolicy()">×</button>
@@ -892,7 +892,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     </div>
   </dialog>
 
-  <dialog class="policy-dialog wait-dialog" id="waitDialog" aria-labelledby="waitName">
+  <dialog class="policy-dialog wait-dialog" id="waitDialog" tabindex="-1" autofocus aria-labelledby="waitName">
     <div class="wait-body">
       <h3 id="waitName"></h3>
       <form id="waitForm" onsubmit="submitWaitlist(event)" novalidate>
@@ -907,9 +907,9 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
               <option value="Bạn">Bạn</option>
               <option value="Khác">Tự nhập…</option>
             </select>
+              <input id="waitTitleCustom" type="text" maxlength="20" placeholder="Gọi là…" hidden>
             <input id="waitCustomerName" type="text" autocomplete="name" maxlength="60" placeholder="Tên">
           </div>
-          <input id="waitTitleCustom" type="text" maxlength="20" placeholder="Cách xưng hô" hidden>
         </div>
         <div class="wait-field">
           <label for="waitPhone" class="wait-label">Số Zalo</label>
@@ -1007,9 +1007,9 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
                 <option value="Bạn">Bạn</option>
                 <option value="Khác">Tự nhập…</option>
               </select>
+              <input type="text" id="custTitleCustom" class="form-input" maxlength="20" placeholder="Gọi là…" oninput="saveCustomerDraft()" hidden />
               <input type="text" id="custName" class="form-input" placeholder="Tên" oninput="saveCustomerDraft()" required />
             </div>
-            <input type="text" id="custTitleCustom" class="form-input" maxlength="20" placeholder="Cách xưng hô" oninput="saveCustomerDraft()" style="margin-top:8px;" hidden />
           </div>
 
           <div class="form-group">
@@ -3240,6 +3240,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         });
       }
       dlg.showModal();
+      dlg.focus();
     }
 
     async function submitWaitlist(e) {
@@ -4709,7 +4710,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       const trigger = document.getElementById("buyerGuideInfoBtn");
       if (trigger) trigger.setAttribute("aria-expanded", "true");
       document.body.style.overflow = "hidden";
-      setTimeout(() => backdrop.querySelector(".buyer-guide-close")?.focus(), 20);
+      setTimeout(() => backdrop.querySelector(".buyer-guide")?.focus(), 20);
     }
     function closeBuyerGuide() {
       const backdrop = document.getElementById("buyerGuideBackdrop");
@@ -4936,6 +4937,7 @@ function openPolicy() {
   if (d.open) return;
   d.querySelectorAll("details").forEach(x => { x.open = false; });
   d.showModal();
+  d.focus();
   d.classList.add("open");
   d.querySelector(".policy-body").scrollTop = 0;
 }
@@ -5390,7 +5392,6 @@ html body :is(.btn-order:not(.secondary),.submit-order-btn,.send-btn,.cat-pill.a
 #waitDone strong { font-weight:600; color:var(--ink); }
 /* chữ nhập giữ 16px để iPhone không tự phóng to */
 .wait-body input { box-sizing:border-box; width:100%; height:42px; margin-top:0; padding:0 14px; font:inherit; font-size:16px; border-radius:12px; border:1px solid rgba(var(--son-rgb),.2); background:rgba(255,255,255,.6); color:var(--ink); outline:none; transition:border-color .18s ease, box-shadow .18s ease; }
-#waitTitleCustom { margin-top:8px; }
 .wait-body input::placeholder { font-size:13px; color:var(--text-muted); opacity:.65; }
 .wait-body input:focus { border-color:rgba(var(--son-rgb),.55); box-shadow:0 0 0 3px rgba(var(--son-rgb),.12); }
 #waitError { min-height:18px; margin:6px 0 0; color:var(--son-d); font-size:12px; line-height:1.5; }
@@ -5686,6 +5687,36 @@ html body .policy-dialog {
     padding:12px 12px 84px !important;
   }
 }
+</style>
+<style id="vien-va-kinh-dong-bo">
+/* Ô tự nhập xưng hô: cùng hàng với ô tên, nút chọn thu lại còn mũi tên */
+html body .name-salutation-row > input[id$="TitleCustom"] { flex:0 1 38%; width:38%; min-width:0; margin:0; }
+html body .name-salutation-row > input:is(#custName,#waitCustomerName) { flex:1 1 0; width:0; min-width:0; }
+.name-salutation-row:has(> input[id$="TitleCustom"]:not([hidden])) > .tg-select { flex:0 0 44px; width:44px; min-width:44px; }
+.name-salutation-row:has(> input[id$="TitleCustom"]:not([hidden])) .tg-select-label { display:none; }
+.name-salutation-row:has(> input[id$="TitleCustom"]:not([hidden])) .tg-select-trigger { justify-content:center; padding:0; }
+
+/* Lớp kính của giỏ hàng và hộp báo có hàng nằm ở ::before, để menu bên trong làm mờ và khúc xạ được */
+html body #cartDrawer#cartDrawer .drawer-panel.drawer-panel,
+html body #waitDialog#waitDialog.wait-dialog.wait-dialog { background:none!important; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; isolation:isolate; }
+html body #cartDrawer .drawer-panel { position:relative; }
+html body #cartDrawer#cartDrawer .drawer-panel.drawer-panel::before,
+html body #waitDialog#waitDialog.wait-dialog::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit; background:rgba(255,252,247,var(--ga,.46))!important; -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important; backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(1.8)!important; }
+
+/* Một chuẩn bo góc và viền: cửa sổ 22, thẻ 18, menu 16, ô nhập và nút bo tròn */
+:root { --vien:1px solid rgba(255,255,255,.9); --vong:0 0 0 1px rgba(var(--son-rgb),.10); }
+html body :is(#cartDrawer,#feedbackDrawer,#lookupOrderModal) .drawer-panel.drawer-panel,
+html body .buyer-guide.buyer-guide.buyer-guide,
+html body dialog.policy-dialog.policy-dialog.policy-dialog { border:var(--vien)!important; border-radius:22px!important; box-shadow:var(--vong),0 14px 36px rgba(43,36,32,.14)!important; }
+html body #feedbackDrawer .drawer-panel, html body #lookupOrderModal .drawer-panel { border-bottom-left-radius:0!important; border-bottom-right-radius:0!important; }
+html body :is(#cartDrawer,.buyer-guide,.policy-dialog) :is(.cart-item,.voucher-card,.summary-card,.buyer-guide-step,.buyer-guide-tool,.policy-quick,.preorder-notice-box,.pay-choice-btn:not(.active)) { border:var(--vien)!important; border-radius:18px!important; box-shadow:var(--vong)!important; }
+html body .policy-quick { border:var(--vien); box-shadow:var(--vong); border-radius:18px; }
+html body :is(.close-btn,.buyer-guide-close) { width:36px; height:36px; flex:none; border:var(--vien)!important; box-shadow:var(--vong)!important; }
+html body :is(.close-btn,.buyer-guide-close):focus-visible { outline:1.5px solid var(--son); outline-offset:2px; }
+.policy-dialog:focus, .buyer-guide:focus { outline:none; }
+html body :is(#checkoutForm,#waitForm) :is(input:not([type="checkbox"],[type="radio"]),.tg-select-trigger,.contact-channel-trigger) { border:var(--vien)!important; border-radius:999px!important; box-shadow:var(--vong)!important; }
+html body :is(#checkoutForm,#waitForm) :is(input:focus,.tg-select.open .tg-select-trigger,.tg-select-trigger:focus-visible) { border-color:var(--son)!important; }
+html body .tg-select-menu.tg-select-menu { border-radius:16px!important; box-shadow:var(--vong),0 12px 32px rgba(43,36,32,.16)!important; }
 </style>
 </body>
 </html>
