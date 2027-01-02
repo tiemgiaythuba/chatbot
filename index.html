@@ -649,7 +649,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
 .policy-body details[open] > summary::after { transform:rotate(225deg); }
 .policy-body summary:hover { background:rgba(var(--son-rgb),.07); }
 .policy-body details > :not(summary) { margin:6px 14px 10px; }
-.policy-body details > ul { padding-left:18px; }
+.policy-body details > ul, .policy-body details > ol { padding-left:18px; }
 .policy-body details > h3 { margin:12px 14px 2px; font-size:14px; }
 .confirm-dialog .policy-body { padding:0 20px 4px; white-space:pre-line; }
 .confirm-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:10px 16px 16px; }
@@ -695,12 +695,86 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
 
 
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+#viewHome{padding:var(--hd) 16px 0}
+html body:has(#viewHome.active) .header{left:auto;right:12px;padding:6px;border-radius:999px}
+body:has(#viewHome.active) .header :is(.brand,.hd-search,#aiToggleBtn,[title="Tra cứu đơn hàng"]){display:none}
+body:has(#viewHome.active):has(#cartBadge[data-empty]) .header{display:none}
+.home-hero{text-align:center;padding:10px 0 26px;flex-shrink:0}
+.home-hero img{width:72px;height:72px;object-fit:contain;margin-bottom:10px}
+.home-hero p.intro{font-size:14.5px;line-height:1.75;max-width:40ch;margin-bottom:0}
+.home-hero h2{font:600 34px/1.25 Lora,serif;color:var(--primary);margin:6px 0 10px}
+.home-hero p{font-size:14px;line-height:1.65;color:var(--text-muted);margin:0 auto 18px;max-width:34ch}
+.home-hero .tag{font:italic 400 16px Lora,serif;color:var(--text-muted)}
+.home-hero .sprig{display:block;margin:12px auto 14px;color:var(--primary);opacity:.55}
+.home-hero p.intro{text-wrap:balance;margin-bottom:10px}
+.home-hero button{font:600 14px 'Be Vietnam Pro',sans-serif;border-radius:999px;padding:12px 22px;margin:4px;border:1px solid #fff;background:rgba(255,255,255,.55);color:var(--primary);cursor:pointer;box-shadow:var(--halo)}
+.home-hero button.main{background:rgba(var(--son-rgb),.88);color:#fff}
+.home-sec{flex-shrink:0;margin-bottom:34px}
+.home-sec h3{font:500 20px Lora,serif;color:var(--primary);text-align:center;margin:0 0 14px}
+.home-strip{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 15% 14px;margin:0 -16px;scrollbar-width:none}
+.home-strip::-webkit-scrollbar{display:none}
+.home-item{position:relative;flex:0 0 100%;scroll-snap-align:center;border:0;padding:0;overflow:hidden;border-radius:22px;background:var(--bg-card);box-shadow:0 10px 26px rgba(72,45,32,.12),inset 0 1px 0 #fff;cursor:pointer;transform:scale(.92);opacity:.7;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.home-item.on{transform:none;opacity:1}
+.home-item img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.home-item span{position:absolute;left:10px;right:10px;bottom:10px;padding:9px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.7);background:rgba(255,252,247,.62);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);font:600 14px 'Be Vietnam Pro',sans-serif;color:var(--text-main)}
+.home-dots{display:flex;justify-content:center;gap:6px}
+.home-dots i{width:6px;height:6px;border-radius:9px;background:var(--primary);opacity:.25;transition:width .4s,opacity .4s}
+.home-dots i.on{width:20px;opacity:.8}
+.home-empty{text-align:center;color:var(--text-muted);font-size:13px;padding:28px}
+.home-sec .buyer-guide-steps{padding:0;margin:0}
+.home-sec .buyer-guide-step strong{font-size:14.5px}
+.home-sec .buyer-guide-step p{font-size:13px;line-height:1.55;margin:0}
+.home-sec .feedback-card{margin-bottom:10px}
+.home-thumbs{display:flex;gap:8px;margin-bottom:10px}
+.home-thumbs img{width:76px;height:76px;object-fit:cover;border-radius:14px}
+.home-more{display:block;margin:4px auto 0;padding:10px 18px;border-radius:999px;border:1px solid #fff;background:rgba(255,255,255,.55);color:var(--primary);font:600 13px 'Be Vietnam Pro',sans-serif;cursor:pointer;box-shadow:var(--halo)}
+.site-foot{margin-top:auto;flex-shrink:0;border-top:1px solid var(--border);padding:20px 4px 76px;text-align:center;font-size:12.5px;line-height:1.7;color:var(--text-muted)}
+.site-foot a{color:inherit}
+.site-foot strong{display:block;font:500 17px Lora,serif;color:var(--primary);margin-bottom:10px}
+.foot-links{display:grid;grid-template-columns:1fr 1fr;background:var(--bg-card);border-radius:var(--radius-lg);padding:6px;margin-bottom:12px}
+.foot-links button,.link-btn{font:inherit;background:none;border:0;color:var(--primary);cursor:pointer;padding:8px}
+.link-btn{text-decoration:underline;padding:0}
+.agree{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5}
+</style>
+<style id="nut-trang-chu">
+#homeStrip.jump { scroll-snap-type:none!important; scroll-behavior:auto!important; }
+#homeStrip.jump * { transition:none!important; }
+html body #viewHome .home-cta:not(#_):not(#_):not(#_):not(#_) { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; max-width:380px; margin-inline:auto; box-sizing:border-box; }
+html body #viewHome .home-cta > button:not(#_):not(#_):not(#_):not(#_) { width:100%; min-width:0; height:52px; margin:0; padding:0 10px; border-radius:999px; border:1px solid rgba(var(--son-rgb),.45)!important; background:transparent!important; color:var(--son-d)!important; font-size:14.5px; font-weight:600; letter-spacing:.01em; white-space:nowrap; box-shadow:none!important; transition:background .2s,transform .15s; }
+html body #viewHome .home-cta > button.main:not(#_):not(#_):not(#_):not(#_) { border-color:transparent!important; background:var(--son-d)!important; color:#fff!important; box-shadow:0 6px 16px rgba(var(--son-rgb),.22)!important; }
+html body #viewHome .home-cta > button:not(.main):hover:not(#_):not(#_):not(#_):not(#_) { background:rgba(var(--son-rgb),.08)!important; }
+html body #viewHome .home-cta > button:active:not(#_):not(#_):not(#_):not(#_) { transform:scale(.98); }
+</style>
+<style id="trang-chu-may-tinh">
+/* Trang chủ không có thanh đầu trang: bỏ khoảng chừa, chỉ giữ nút giỏ khi có hàng */
+html body:has(#viewHome.active) .header [title="Trang chủ"] { display:none!important; }
+html body #viewHome.view-panel.active:not(#_) { padding-top:calc(12px + env(safe-area-inset-top,0px))!important; }
+@media (min-width:900px) {
+  html body #viewHome.view-panel.active { max-width:920px; margin-inline:auto; }
+  html body #viewHome.view-panel.active:not(#_) { padding-top:32px!important; }
+  html body #viewHome.view-panel.active > .home-hero h2 { font-size:40px; }
+  html body #viewHome.view-panel.active > .home-sec:has(#homeStrip) { width:100%; margin:0 0 24px; }
+  html body #viewHome.view-panel.active #homeStrip { width:100%; margin-inline:0; padding-left:calc(50% - 140px); padding-right:calc(50% - 140px); -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); }
+  html body #viewHome.view-panel.active .home-item { flex:0 0 280px; }
+  html body #viewHome.view-panel.active > .home-hero:not(.home-cta) { padding:0 0 24px; }
+  html body #viewHome.view-panel.active > .home-hero p.intro { max-width:68ch; margin-inline:auto; margin-bottom:8px; }
+}
+</style>
+<style id="cua-so-dong-bo">
+/* Mọi cửa sổ dùng chung một viền mảnh */
+html body :is(.policy-dialog,.drawer-panel,.buyer-guide):not(#_):not(#_):not(#_):not(#_) { border:var(--vien)!important; box-shadow:0 18px 48px rgba(72,45,32,.18)!important; }
+/* Cửa sổ chính sách rộng và thoáng hơn */
+html body :is(#policyDialog,#infoDialog):not(#_):not(#_):not(#_):not(#_) { width:min(680px,calc(100vw - 20px)); max-width:calc(100vw - 20px); box-sizing:border-box; }
+html body :is(#policyDialog,#infoDialog) .policy-body:not(#_):not(#_):not(#_):not(#_) { padding-left:clamp(18px,4vw,32px); padding-right:clamp(18px,4vw,32px); }
+html body :is(#policyDialog,#infoDialog) .policy-body details > :not(summary):not(#_):not(#_):not(#_):not(#_) { margin-left:2px; margin-right:2px; }
+</style>
 </head>
 <body>
   <div class="app-shell">
     <!-- Header -->
     <header class="header">
-      <div class="brand">
+      <div class="brand" role="button" tabindex="0" title="Trang chủ" style="cursor:pointer" onclick="switchView('home')" onkeydown="if(event.key==='Enter')switchView('home')">
         <img src="logo.png" alt="Logo Tiệm giấy Thứ Ba" width="40" height="40" decoding="async" class="brand-logo" onerror="this.style.display='none'" />
         <div style="min-width:0;">
           <h1 class="brand-title">Tiệm giấy Thứ Ba</h1>
@@ -709,22 +783,16 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       </div>
       <label class="catalog-search-wrap hd-search" for="productSearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="productSearch" class="catalog-search" type="search" placeholder="Tìm tên, khổ, màu…" autocomplete="off" aria-label="Tìm sản phẩm" /><kbd>Ctrl K</kbd></label>
       <div class="header-actions">
+        <button type="button" class="header-icon-btn" onclick="switchView('home')" title="Trang chủ" aria-label="Trang chủ"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button>
         <button type="button" class="header-icon-btn" id="aiToggleBtn" onclick="toggleAiChat()" title="Mở tư vấn AI" aria-label="Mở tư vấn AI">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path></svg>
         </button>
+        <button type="button" class="header-icon-btn" onclick="openLookupOrderModal()" title="Tra cứu đơn hàng" aria-label="Tra cứu đơn hàng"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></button>
         <button type="button" class="header-icon-btn cart-trigger" onclick="openCart()" title="Mở giỏ hàng" aria-label="Mở giỏ hàng">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 13H3L4 7Z"></path><path d="M8 7a4 4 0 0 1 8 0"></path></svg>
-          <span class="cart-badge" id="cartBadge">0</span>
+          <span class="cart-badge" id="cartBadge" data-empty>0</span>
         </button>
-      <div class="more">
-          <button type="button" class="header-icon-btn" id="moreBtn" aria-label="Thêm tùy chọn" aria-expanded="false" aria-controls="moreMenu">⋯</button>
-          <div class="more-menu" id="moreMenu" hidden>
-            <button type="button" id="orderLookupHeaderBtn" onclick="openLookupOrderModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Tra cứu đơn hàng</span></button>
-            <button type="button" id="feedbackHeaderBtn" onclick="openFeedbackPanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg><span>Đánh giá của khách</span></button>
-            <button type="button" id="buyerGuideInfoBtn" onclick="openBuyerGuide(document.getElementById('moreBtn'))" aria-haspopup="dialog" aria-controls="buyerGuideBackdrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.8"/><path d="M12 17.2h.01"/></svg><span>Hướng dẫn mua hàng</span></button>
-            <button type="button" onclick="openPolicy()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg><span>Giao hàng &amp; đổi trả</span></button>
-          </div>
-        </div>
+      
       </div>
     </header>
 <div id="shopNotice" role="status" hidden></div>
@@ -732,7 +800,8 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     <!-- View 1: Chat -->
     <section class="view-panel" id="viewChat">
       <div class="ai-notice-bar">
-        <p>Trợ lý AI có thể trả lời chưa chính xác. Cần tư vấn kỹ, bạn nhắn tiệm nhé.</p>
+        <button type="button" class="link-btn" onclick="openInfo('privacy')">Chính sách bảo mật</button>
+        <p>Trợ lý AI có thể trả lời chưa chính xác. Cần tư vấn kỹ, bạn <a class="link-btn" href="https://ig.me/m/tiemgiaythuba" onclick="event.preventDefault();document.getElementById('msgDialog').showModal()" target="_blank" rel="noopener noreferrer">Nhắn tiệm</a> nhé.</p>
         <p>Lịch sử chat (gồm thông tin liên hệ bạn nhập) lưu tối đa 365 ngày để hỗ trợ đơn; hồ sơ đơn lưu riêng. Muốn xóa sớm, bạn nhắn tiệm.</p>
       </div>
       <div class="chat-messages" id="chatMessages"></div>
@@ -743,6 +812,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
           <span>Chat mới</span>
         </button>
         <button class="chip" onclick="sendQuickPrompt('Hôm nay tiệm còn những loại giấy nào?')">Còn giấy gì?</button>
+        <a class="chip" href="https://ig.me/m/tiemgiaythuba" onclick="event.preventDefault();document.getElementById('msgDialog').showModal()" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Nhắn tiệm</a>
         <button class="chip" onclick="openLookupOrderModal()">Kiểm tra đơn hàng</button>
         <button class="chip" onclick="sendQuickPrompt('Phí ship và chính sách freeship thế nào?')">Phí ship & Freeship</button>
         <button class="chip" onclick="sendQuickPrompt('Giấy viết được bút mực không?')">Viết bút mực được không?</button>
@@ -764,7 +834,58 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     </section>
 
     <!-- View 2: Catalog -->
-    <section class="view-panel active" id="viewCatalog">
+    <section class="view-panel active" id="viewHome">
+<div class="home-hero">
+<img src="logo.png" alt="" onerror="this.remove()">
+<h2>Tiệm giấy Thứ Ba</h2>
+<div class="tag">giấy tái chế thủ công</div>
+<svg class="sprig" width="84" height="10" viewBox="0 0 84 10" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M4 5h28M52 5h28"/><path fill="currentColor" stroke="none" d="M42 1.500Q42.600 4.400 45.500 5Q42.600 5.600 42 8.500Q41.400 5.600 38.500 5Q41.400 4.400 42 1.500Z"/></svg>
+<p class="intro">Một tờ giấy cũ không nhất thiết phải khép lại khi trang viết đã đầy. Từ những mảnh giấy được gom nhặt, qua từng bước xé, ngâm, xay, xeo rồi sấy, mỗi tờ giấy lại chậm rãi thành hình dưới đôi tay kiên nhẫn.</p>
+<p class="intro">Làm hoàn toàn thủ công nên không có hai tờ nào giống hệt nhau. Tiệm mong sự mộc mạc ấy sẽ đi cùng bạn, mang theo chút niềm vui giản dị trong từng lá thư, bức tranh hay món đồ nhỏ bạn tự tay làm nên.</p>
+</div>
+<div class="home-sec"><div class="home-strip" id="homeStrip"><p class="home-empty" style="flex:1">Đang lấy ảnh giấy…</p></div><div class="home-dots" id="homeDots"></div></div>
+<div class="home-hero home-cta" style="padding-top:0">
+<button type="button" class="main" onclick="switchView('catalog')">Xem sản phẩm</button>
+<button type="button" onclick="switchView('chat')">Hỏi tiệm</button>
+
+</div>
+<div class="home-sec"><h3>Khách kể về giấy</h3><div id="homeReviews"></div>
+<button type="button" class="home-more" onclick="openFeedbackPanel()">Xem tất cả và gửi đánh giá</button></div>
+<footer class="site-foot">
+<nav class="foot-links" aria-label="Chính sách">
+<button type="button" onclick="openPolicy()">Giao hàng &amp; đổi trả</button>
+<button type="button" onclick="openInfo('order')">Hướng dẫn đặt hàng</button>
+<button type="button" onclick="openInfo('pay')">Giá &amp; thanh toán</button>
+<button type="button" onclick="openInfo('privacy')">Bảo mật thông tin</button>
+<button type="button" onclick="openInfo('terms')">Điều kiện mua hàng</button>
+<button type="button" onclick="openInfo('complain')">Khiếu nại</button>
+</nav>
+<div class="foot-row"><div class="foot-badge"><!-- Gắn biểu tượng "Đã thông báo" vào đúng trong ô này sau khi được xác nhận --></div><div class="foot-contact"><b>Liên hệ</b><a class="mail" href="mailto:tiemgiaythuba@gmail.com">tiemgiaythuba@gmail.com</a><div><a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="icons/instagram.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Instagram</span></a><a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="icons/facebook.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Facebook</span></a><a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer" aria-label="Threads"><img src="icons/threads.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Threads</span></a><a href="https://zalo.me/0982325823" target="_blank" rel="noopener noreferrer" aria-label="Zalo"><img src="icons/zalo.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Zalo</span></a></div></div></div>
+<style>
+.foot-row{display:flex;align-items:center;justify-content:center;gap:20px}
+.foot-badge{flex:0 0 110px}
+.foot-badge:empty{display:none}
+.foot-badge img{display:block;width:100%;height:auto}
+.foot-row .foot-contact{min-width:0}
+@media (max-width:459px){.foot-row{flex-direction:column;gap:0}.foot-badge{margin-bottom:12px}}
+</style>
+<style>
+.foot-contact div a img{display:none;width:40px;height:40px;object-fit:contain}
+.foot-contact div a.has-icon{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border:0;background:none}
+.foot-contact div a.has-icon img{display:block;width:30px;height:30px}
+.foot-contact div a.has-icon span{display:none}
+</style>
+<style>
+.foot-contact{margin:0 auto 16px}
+.foot-contact b{display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.foot-contact .mail{display:inline-block;padding:6px 0;text-decoration:none;font-size:14px}
+.foot-contact div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.foot-contact div a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:var(--vien);background:rgba(255,255,255,.5);color:var(--primary);font-weight:600;text-decoration:none}
+</style>
+<div class="foot-owner"><b>Tiệm giấy Thứ Ba</b> · Chủ sở hữu: Trần Đình Hoàng Bảo · MST: 046094014785 · Địa chỉ: thôn Phụng Hưng, xã Vinh Lộc, TP. Huế · ĐT/Zalo: <a href="tel:0982325823">0982 325 823</a> · Hỗ trợ: 8:00–21:00 hằng ngày</div>
+</footer>
+</section>
+    <section class="view-panel" id="viewCatalog">
       <div class="catalog-wrap">
         <div class="promo-banner" id="promoBanner">
           <span></span>
@@ -793,11 +914,23 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         <div class="product-grid" id="productGrid">
           <div style="text-align:center; padding:30px; color:var(--text-muted); font-size:14px;">Đang tải danh mục giấy...</div>
         </div>
-      </div>
+      <footer class="site-foot">
+<nav class="foot-links" aria-label="Chính sách">
+<button type="button" onclick="openPolicy()">Giao hàng &amp; đổi trả</button>
+<button type="button" onclick="openInfo('order')">Hướng dẫn đặt hàng</button>
+<button type="button" onclick="openInfo('pay')">Giá &amp; thanh toán</button>
+<button type="button" onclick="openInfo('privacy')">Bảo mật thông tin</button>
+<button type="button" onclick="openInfo('terms')">Điều kiện mua hàng</button>
+<button type="button" onclick="openInfo('complain')">Khiếu nại</button>
+</nav>
+<div class="foot-row"><div class="foot-badge"><!-- Gắn biểu tượng "Đã thông báo" vào đúng trong ô này sau khi được xác nhận --></div><div class="foot-contact"><b>Liên hệ</b><a class="mail" href="mailto:tiemgiaythuba@gmail.com">tiemgiaythuba@gmail.com</a><div><a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="icons/instagram.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Instagram</span></a><a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><img src="icons/facebook.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Facebook</span></a><a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer" aria-label="Threads"><img src="icons/threads.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Threads</span></a><a href="https://zalo.me/0982325823" target="_blank" rel="noopener noreferrer" aria-label="Zalo"><img src="icons/zalo.png" alt="" onload="this.parentNode.classList.add('has-icon')" onerror="this.remove()"><span>Zalo</span></a></div></div></div>
+<div class="foot-owner"><b>Tiệm giấy Thứ Ba</b> · Chủ sở hữu: Trần Đình Hoàng Bảo · MST: 046094014785 · Địa chỉ: thôn Phụng Hưng, xã Vinh Lộc, TP. Huế · ĐT/Zalo: <a href="tel:0982325823">0982 325 823</a> · Hỗ trợ: 8:00–21:00 hằng ngày</div>
+</footer>
+</div>
     </section>
 
     <!-- Nút nổi danh mục, thu gọn vùng chạm đúng bằng nút tròn khi đóng -->
-    <div class="floating-cat-wrap visible" id="floatingCatWrap">
+    <div class="floating-cat-wrap" id="floatingCatWrap">
       <div class="floating-cat-menu" id="floatingCatMenu" aria-hidden="true"></div>
       <button type="button" class="floating-cat-btn" id="floatingCatBtn" onclick="toggleFloatingCatMenu(event)" aria-label="Mở danh mục sản phẩm" aria-expanded="false" aria-controls="floatingCatMenu" title="Danh mục">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
@@ -827,7 +960,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         <div class="buyer-guide-tool"><span class="buyer-guide-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 13H3L4 7Z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg></span><span><strong>Giỏ hàng</strong></span></div>
         <div class="buyer-guide-tool"><span class="buyer-guide-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg></span><span><strong>Giao hàng &amp; đổi trả</strong></span></div>
       </div>
-      <div class="buyer-guide-actions"><button type="button" class="buyer-guide-start" onclick="closeBuyerGuide()">Mua sắm ngay</button><button type="button" class="buyer-guide-chat" onclick="closeBuyerGuide(); switchView('chat')">Hỏi trợ lý</button></div>
+      <div class="buyer-guide-actions"><button type="button" class="buyer-guide-start" onclick="closeBuyerGuide(); switchView('catalog')">Mua sắm ngay</button><button type="button" class="buyer-guide-chat" onclick="closeBuyerGuide(); switchView('chat')">Hỏi trợ lý</button></div>
     </section>
   </div>
 
@@ -838,46 +971,36 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       <button type="button" class="close-btn" aria-label="Đóng chính sách" onclick="closePolicy()">×</button>
     </div>
     <div class="policy-body">
-      <p class="policy-hello">Nếu hàng nhận được có vấn đề, bạn nhắn tiệm để được hỗ trợ.</p>
+      <p class="policy-hello">Nếu hàng nhận được có vấn đề, bạn nhắn tiệm qua <a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Facebook</a> hoặc <a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer">Threads</a> để được hỗ trợ.</p>
       <ul class="policy-quick">
         <li>Hàng có sẵn được tiệm gửi đi trong <strong>1–2 ngày làm việc</strong>.</li>
         <li>Bạn có <strong>7 ngày</strong> từ khi nhận hàng để yêu cầu đổi trả.</li>
-        <li>Nhớ <strong>quay video lúc mở gói</strong> giúp tiệm nha.</li>
+        <li>Bạn vui lòng <strong>quay video lúc mở gói</strong> để được bảo đảm quyền lợi.</li>
         <li>Nếu lỗi do tiệm hoặc do vận chuyển, tiệm <strong>gửi bù miễn phí</strong> hoặc <strong>hoàn tiền</strong>.</li>
       </ul>
 
       <details>
         <summary>Bao lâu thì tiệm gửi hàng?</summary>
         <p>Với giấy <strong>có sẵn</strong>, tiệm đóng gói và giao cho bên vận chuyển trong 1–2 ngày làm việc sau khi xác nhận đơn.</p>
-        <p>Nếu đơn có hàng <strong>đặt trước</strong>, bạn chờ tiệm khoảng 1–3 tuần nhé, tùy loại giấy và số lượng.</p>
-        <p>Còn đơn <strong>làm theo yêu cầu, in riêng hoặc số lượng lớn</strong>, tiệm sẽ hẹn ngày gửi ngay lúc chốt đơn.</p>
+        <p>Nếu đơn có hàng <strong>đặt trước</strong>, thời gian chuẩn bị khoảng 1–3 tuần, tùy loại giấy và số lượng.</p>
+        <p>Với đơn <strong>làm theo yêu cầu, in riêng hoặc số lượng lớn</strong>, tiệm sẽ hẹn ngày gửi ngay lúc chốt đơn.</p>
       </details>
 
       <details>
-        <summary>Khi nhận hàng, bạn giúp tiệm nhé</summary>
+        <summary>Khi nhận hàng, bạn vui lòng lưu ý</summary>
+        <p>Đơn vị vận chuyển: SPX Express hoặc đơn vị phù hợp tùy khu vực. Giao toàn quốc, chưa hỗ trợ gửi quốc tế qua website. Khi bàn giao, tiệm gửi bạn mã vận đơn hoặc đường dẫn tra cứu.</p>
+<p>Thời gian vận chuyển dự kiến sau khi gửi:</p><ul><li>TP. Huế: 1–2 ngày làm việc.</li><li>Miền Trung: 2–3 ngày làm việc.</li><li>Miền Bắc và miền Nam: 3–5 ngày làm việc.</li></ul>
+<p>Có thể chậm hơn vào dịp lễ, Tết hoặc khi thời tiết xấu tại Huế và nơi nhận. Phí vận chuyển hiển thị khi đặt hàng; đơn đạt giá trị tối thiểu đang thông báo trên web được miễn phí.</p>
+<p>Đơn vị vận chuyển có trách nhiệm bảo quản gói hàng, giao đúng địa chỉ, cập nhật trạng thái và chứng từ giao hàng, phối hợp xác nhận khi hàng hư hại hoặc thất lạc.</p>
+<p>Tiệm chưa hỗ trợ đồng kiểm. Sau khi nhận hàng, bạn vui lòng quay video khi mở gói để được bảo đảm quyền lợi.</p>
+<p>Nếu gói hàng rách, ướt hoặc thiếu sản phẩm, bạn giữ nguyên hiện trạng và báo ngay cho tiệm qua <a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Facebook</a> hoặc <a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer">Threads</a> (hoặc Zalo, email) để được đổi bù.</p>
         <p>Kiểm tra bên ngoài gói hàng có bị ướt, rách, móp hay gãy góc không.</p>
         <p>Quay video liền mạch khi mở gói, thấy rõ mã vận đơn và bên ngoài gói hàng.</p>
       </details>
 
       <details>
         <summary>Đổi trả và hoàn tiền thế nào?</summary>
-        <h3>Tiệm hỗ trợ miễn phí khi</h3>
-        <ul>
-          <li>Tiệm giao nhầm mẫu, sai loại giấy, sai kích thước hoặc thiếu số lượng.</li>
-          <li>Giấy bị ướt, mốc, rách hay gãy gập nặng khi vận chuyển, không dùng được nữa.</li>
-          <li>Sản phẩm lỗi rõ từ tiệm: in lệch hoặc nhòe nặng, hỏng khoen, bung gáy, dấu sáp vỡ mất hình.</li>
-        </ul>
-        <h3>Cách gửi yêu cầu</h3>
-        <p>Bạn nhắn tiệm trong 7 ngày kể từ khi đơn được giao thành công, kèm ảnh chụp và video mở gói.</p>
-        <h3>Tiệm sẽ làm gì?</h3>
-        <p>Tiệm gửi bù sản phẩm mới và chịu toàn bộ phí vận chuyển, hoặc hoàn tiền cho phần bị lỗi, bị thiếu. Nếu mẻ giấy đó đã hết, tiệm sẽ báo trước để bạn chọn mẫu tương đương hoặc nhận lại tiền.</p>
-        <h3>Những trường hợp tiệm chưa hỗ trợ được</h3>
-        <ul>
-          <li>Đã quá 7 ngày kể từ khi bạn nhận hàng.</li>
-          <li>Sản phẩm đã dùng (viết, vẽ, in, cắt xé, làm ướt giấy hạt giống…) hoặc hỏng do để nơi ẩm.</li>
-          <li>Đơn làm riêng đã duyệt mẫu, trừ khi lỗi ở khâu làm hàng hoặc vận chuyển.</li>
-          <li>Bạn đổi ý sau khi đã nhận hàng.</li>
-        </ul>
+        <h3>Trường hợp được đổi trả hoặc hoàn tiền</h3><ul><li>Sản phẩm lỗi sản xuất: rách lớn, bung gáy, in hỏng, bong tróc không đúng thiết kế.</li><li>Giao sai mẫu hoặc sai số lượng so với đơn hàng.</li><li>Hàng hư hại (ướt, biến dạng, gãy nếp nặng) do vận chuyển.</li></ul><h3>Trường hợp không áp dụng</h3><ul><li>Bạn đổi ý sau khi đã nhận hàng, kể cả chọn nhầm mẫu hoặc kích thước.</li><li>Sản phẩm đã qua sử dụng, cắt dán, vẽ hoặc viết lên.</li><li>Hư hại do bảo quản nơi ẩm ướt sau khi nhận.</li><li>Sản phẩm đặt làm riêng, cắt in theo yêu cầu, trừ khi lỗi từ phía tiệm.</li><li>Khác biệt tự nhiên của giấy tái chế thủ công: đường viền xơ, chấm sợi, sắc độ chênh nhẹ giữa các mẻ.</li></ul><h3>Thời hạn yêu cầu</h3><p>Trong vòng 7 ngày kể từ ngày đơn vị vận chuyển cập nhật giao hàng thành công.</p><h3>Quy trình</h3><ol><li>Gửi mã đơn hàng cùng hình ảnh, video mở hộp thấy rõ lỗi qua <a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Facebook</a> hoặc <a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer">Threads</a> của tiệm (hoặc Zalo, email).</li><li>Tiệm phản hồi trong vòng 24 giờ và xác nhận phương án xử lý trong vòng 48 giờ.</li><li>Tiệm gửi hàng thay thế hoặc hoàn tiền trong 3–5 ngày làm việc kể từ khi thống nhất phương án (hoặc từ khi nhận lại hàng, nếu cần gửi lại).</li></ol><h3>Phương thức đổi trả và hoàn tiền</h3><p>Ưu tiên đổi sản phẩm mới tương đương hoặc gửi bù phần thiếu. Nếu tạm hết hàng hoặc bạn không còn muốn nhận hàng thay thế, tiệm hoàn 100% giá trị sản phẩm lỗi qua chuyển khoản ngân hàng. Với lỗi nhẹ không ảnh hưởng công năng, nếu bạn đồng ý giữ lại, tiệm có thể giảm giá hoặc hoàn một phần tương ứng.</p><h3>Chi phí gửi hoàn</h3><ul><li>Lỗi của tiệm (giao sai, giao thiếu, lỗi sản xuất) hoặc do vận chuyển: tiệm chịu 100% phí hai chiều.</li><li>Lỗi không do tiệm hoặc vận chuyển: bạn chịu phí vận chuyển nếu có gửi hàng.</li></ul>
       </details>
 
       <details>
@@ -885,14 +1008,52 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
         <p>Đặc điểm tự nhiên, không tính là lỗi:</p>
         <ul>
           <li>Màu giữa các đợt có thể lệch nhẹ, vì nguyên liệu đổi theo mùa và có giấy tái chế.</li>
-          <li>Mặt giấy lẫn đốm sợi, vụn lá, vụn hoa; độ dày hơi chênh; tờ giữ viền thô sẽ có rìa xước.</li>
+          <li>Mặt giấy lẫn đốm sợi, vụn lá, vụn hoa; độ dày hơi chênh; tờ giữ nguyên viền sẽ có đường viền xơ.</li>
           <li>Giấy cong do thời tiết: ép dưới sách nặng vài giờ đến một ngày.</li>
         </ul>
       </details>
     </div>
   </dialog>
 
-  <dialog class="policy-dialog wait-dialog" id="waitDialog" tabindex="-1" autofocus aria-labelledby="waitName">
+  <dialog class="policy-dialog" id="infoDialog" tabindex="-1" autofocus aria-label="Thông tin và chính sách">
+<div class="policy-head"><h2>Chính sách của tiệm</h2><button type="button" class="close-btn" aria-label="Đóng" onclick="this.closest('dialog').close()">×</button></div>
+<div class="policy-body">
+<details id="info-order"><summary>Hướng dẫn đặt hàng</summary>
+<ol><li>Chọn sản phẩm, phân loại, số lượng và bấm thêm vào giỏ hàng.</li><li>Mở giỏ hàng, nhập mã giảm giá (nếu có), điền họ tên, số điện thoại, địa chỉ nhận hàng và ghi chú đơn (nếu đặt mẫu riêng).</li><li>Kiểm tra lại tổng tiền hàng, phí vận chuyển, chọn cách thanh toán và bấm xác nhận đặt hàng.</li><li>Thanh toán khi nhận hàng (COD), hoặc chuyển khoản: quét mã VietQR hiển thị trên màn hình (đã điền sẵn số tiền và mã đơn). Nếu màn hình chưa có mã, bạn nhắn tiệm để nhận số tài khoản. Với đơn chuyển khoản, tiệm gửi xác nhận đơn sau khi nhận được thanh toán.</li></ol>
+<h3>Lưu ý với sản phẩm thủ công</h3><ul><li>Giấy được làm thủ công từ nguyên liệu tái chế (giấy văn phòng cũ, bã cà phê, lá tre, sợi dứa, vỏ quýt...), nên từng tờ khác nhau nhẹ về đường viền xơ (deckle edge), độ xốp, vết sợi và sắc độ giữa các mẻ hoặc so với ảnh trên màn hình.</li><li>Sản phẩm đặt làm trước (pre-order) hoặc làm theo yêu cầu riêng: thời gian sản xuất dự kiến 1–3 tuần, hoặc theo mốc tiệm xác nhận khi chốt đơn. Số lượng giấy mỗi mẻ có hạn, nên sản phẩm có thể tạm hết cho đến mẻ tiếp theo.</li></ul></details>
+<details id="info-pay"><summary>Giá và thanh toán</summary>
+<ul><li>Giá niêm yết tính bằng Việt Nam Đồng (VNĐ), là giá bán của sản phẩm, <b>không bao gồm thuế GTGT</b> do tiệm thuộc diện không chịu thuế GTGT. Bạn không phải trả thêm khoản thuế nào.</li><li>Giá <b>chưa bao gồm phí vận chuyển</b> (trừ đơn được miễn phí); phí này hiển thị trước khi bạn đặt hàng. Tiệm hiện không xuất hóa đơn và không thu thêm phụ phí ẩn.</li><li>Chương trình giảm giá, mã ưu đãi (voucher) có thời hạn, số lượng và điều kiện áp dụng hiển thị công khai trên web; trừ khi có ghi chú khác, các mã không cộng dồn trên cùng một đơn.</li></ul>
+<h3>Phương thức thanh toán</h3><ul><li>Thanh toán khi nhận hàng (COD): trả tiền khi nhận gói hàng.</li><li>Chuyển khoản qua mã VietQR động tạo ngay sau khi đặt hàng: bạn chỉ cần quét bằng ứng dụng ngân hàng, không phải nhập tay số tiền hay nội dung. Nếu màn hình chưa có mã, bạn nhắn tiệm để nhận số tài khoản.</li></ul>
+<h3>Xác nhận và thời hạn thanh toán</h3><p>Với đơn chuyển khoản, đơn được xác nhận và chuyển sang bước chuẩn bị sau khi tiệm nhận được tiền. Nếu đơn chuyển khoản chưa được thanh toán trong 24 giờ kể từ khi đặt, tiệm có quyền liên hệ nhắc hoặc hủy đơn để giải phóng tồn kho. Với đơn đặt làm số lượng lớn hoặc theo yêu cầu riêng, nếu có đặt cọc, hai bên thống nhất tỷ lệ cọc trước khi thực hiện.</p>
+<h3>Hoàn tiền</h3><p>Khi đơn đủ điều kiện hoàn tiền (hủy đơn hợp lệ, hết hàng sau khi bạn đã chuyển khoản, hoặc theo chính sách đổi trả), tiệm hoàn 100% số tiền được hoàn qua chuyển khoản về đúng tài khoản bạn cung cấp, trong 3–5 ngày làm việc.</p></details>
+<details id="info-privacy"><summary>Bảo mật thông tin</summary>
+<p>Tiệm chỉ thu thập thông tin cần cho việc mua bán và không bán hay chia sẻ cho bên thứ ba để quảng cáo.</p><h3>Thu thập gì</h3><ul><li>Tên, cách xưng hô, số điện thoại, địa chỉ nhận hàng.</li><li>Tài khoản Instagram, Threads, Facebook hoặc Zalo để xác nhận đơn.</li><li>Nội dung đơn, ghi chú, nội dung chat; email nếu bạn chủ động gửi.</li><li>Số Zalo khi bạn đăng ký báo có hàng.</li><li>Đánh giá và ảnh bạn gửi. Đánh giá được đăng sẽ hiển thị công khai, tên được che bớt.</li><li>Giỏ hàng và thông tin người nhận được lưu trên trình duyệt của bạn để lần sau điền nhanh.</li></ul><h3>Dùng làm gì</h3><p>Xác nhận đơn, báo tiến độ, giao hàng, báo khi có hàng, hỗ trợ đổi trả, khiếu nại và lưu chứng từ giao dịch.</p><h3>Lưu bao lâu</h3><p>Hồ sơ đơn hàng: 03 năm kể từ khi hoàn tất. Lịch sử chat: tối đa 365 ngày. Nếu pháp luật kế toán, thuế yêu cầu lâu hơn, tiệm lưu theo quy định. Hết hạn, dữ liệu được xoá hoặc ẩn danh.</p><h3>Ai được xem</h3><ul><li>Chủ tiệm Trần Đình Hoàng Bảo và người cùng vận hành tiệm.</li><li>Đơn vị vận chuyển (SPX Express hoặc tương đương): tên, số điện thoại, địa chỉ, tiền thu hộ.</li><li>Đơn vị lưu trữ, xử lý kỹ thuật cho website và thông báo đơn hàng, ở mức cần để vận hành.</li><li>Gemini AI của Google xử lý nội dung chat; dữ liệu có thể được xử lý ngoài Việt Nam.</li><li>Cơ quan nhà nước có thẩm quyền khi yêu cầu đúng quy định.</li></ul><h3>Bảo vệ thế nào</h3><p>Website dùng kết nối HTTPS. Dữ liệu đơn hàng nằm trong tài khoản nội bộ cần đăng nhập, giới hạn người truy cập. Nếu có sự cố lộ thông tin ảnh hưởng đến bạn, tiệm sẽ báo kịp thời và xử lý theo quy định.</p><h3>Xem và chỉnh sửa</h3><p>Nhắn tiệm qua <a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Facebook</a> hoặc <a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer">Threads</a>, hoặc Zalo/điện thoại 0982 325 823, email tiemgiaythuba@gmail.com. Tiệm phản hồi và cập nhật trong 02 ngày làm việc.</p><h3>Xoá, hạn chế xử lý, rút đồng ý</h3><p>Gửi yêu cầu qua <a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Facebook</a> hoặc <a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer">Threads</a>, hoặc Zalo/điện thoại 0982 325 823 hoặc email tiemgiaythuba@gmail.com, kèm số điện thoại đặt hàng để xác minh. Tiệm thực hiện và báo kết quả trong 05 ngày làm việc, trừ dữ liệu pháp luật buộc lưu.</p><h3>Khiếu nại về thông tin</h3><p>Gửi qua <a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Facebook</a> hoặc <a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer">Threads</a>, hoặc Zalo/điện thoại 0982 325 823 hoặc email tiemgiaythuba@gmail.com. Tiệm tiếp nhận xác minh trong 01 ngày, giải quyết và phản hồi trong tối đa 05 ngày làm việc.</p><p>Cập nhật ngày 02/01/2027.</p></details>
+<details id="info-terms"><summary>Điều kiện mua hàng</summary>
+<h3>Quyền và nghĩa vụ của tiệm giấy Thứ Ba</h3><ul><li>Công khai rõ ràng, trung thực thông tin sản phẩm, chất liệu, kích thước, giá bán, phí vận chuyển, điều kiện khuyến mại và thời gian chuẩn bị hàng.</li><li>Giao đúng sản phẩm, số lượng và chất lượng như mô tả trên website (lưu ý đặc tính tự nhiên của giấy tái chế thủ công như đường viền xơ, vân sợi và sắc độ chênh nhẹ giữa các mẻ giấy).</li><li>Bảo mật thông tin cá nhân khách hàng và lưu trữ đầy đủ dữ liệu giao dịch theo quy định.</li><li>Tiếp nhận, giải quyết trung thực và kịp thời các phản ánh, yêu cầu đổi trả hoặc khiếu nại phát sinh.</li><li>Thực hiện nghĩa vụ tài chính với Nhà nước; ngăn chặn hành vi vi phạm pháp luật trên website và phối hợp, cung cấp thông tin khi cơ quan nhà nước có thẩm quyền yêu cầu.</li><li>Có quyền từ chối hoặc hủy đơn hàng trong các trường hợp: không liên hệ được người nhận, khách cung cấp thông tin sai lệch, đơn chọn chuyển khoản chưa được thanh toán sau 24 giờ kể từ khi đặt, hoặc phát sinh lỗi hiển thị giá/tồn kho rõ ràng (khi đó tiệm sẽ thông báo ngay và hoàn lại 100% số tiền khách đã chuyển nếu có).</li></ul>
+<h3>Quyền và nghĩa vụ của khách hàng</h3><ul><li>Được cung cấp đầy đủ, minh bạch thông tin sản phẩm, giá, phí ship và chính sách trước khi bấm đặt hàng.</li><li>Được lựa chọn sản phẩm, phương thức thanh toán và giao hàng trong các lựa chọn tiệm đang hỗ trợ.</li><li>Tuân thủ pháp luật và điều kiện giao dịch của tiệm; không lợi dụng website để thực hiện hành vi vi phạm.</li><li>Được bảo vệ thông tin cá nhân, yêu cầu xem/sửa/xóa dữ liệu theo Chính sách bảo mật và được yêu cầu đổi trả/khiếu nại khi sản phẩm gặp lỗi hoặc hư hại do vận chuyển.</li><li>Cung cấp chính xác họ tên, số điện thoại, địa chỉ nhận hàng và chịu trách nhiệm thanh toán đầy đủ giá trị đơn hàng đã xác nhận.</li><li>Phối hợp nhận hàng, kiểm tra gói hàng đúng hướng dẫn (quay video khi mở gói để được bảo đảm quyền lợi) và đọc kỹ ghi chú sản phẩm đối với hàng thủ công hoặc hàng đặt làm theo yêu cầu.</li></ul>
+<p><b>Gián đoạn cung cấp:</b> việc đặt hàng hoặc giao hàng có thể tạm ngừng, chậm lại khi website lỗi kỹ thuật, bảo trì hoặc do sự kiện bất khả kháng (bão, lũ, dịch bệnh...). Tiệm sẽ báo cho khách có đơn bị ảnh hưởng.</p>
+<p><b>Giới hạn:</b> gói Mix chỉ mua 1 gói; hàng đặt trước chờ khoảng 1–3 tuần.</p></details>
+<details id="info-complain"><summary>Khiếu nại</summary>
+<h3>Kênh tiếp nhận trực tuyến</h3><ul><li>Kênh chính: tin nhắn <a href="https://www.instagram.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Instagram</a>, <a href="https://www.facebook.com/tiemgiaythuba/" target="_blank" rel="noopener noreferrer">Facebook</a> hoặc <a href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer">Threads</a> chính thức của tiệm.</li><li>Ngoài ra: điện thoại/Zalo <a href="tel:0982325823">0982 325 823</a>, email <a href="mailto:tiemgiaythuba@gmail.com">tiemgiaythuba@gmail.com</a> (thông tin chủ sở hữu ở chân trang).</li></ul>
+<h3>Quy trình tiếp nhận và xử lý</h3><ol><li><b>Gửi phản ánh:</b> cung cấp mã đơn hàng (hoặc số điện thoại đặt hàng), mô tả vấn đề và gửi kèm hình ảnh/video thực tế (nếu khiếu nại về chất lượng hoặc vận chuyển).</li><li><b>Tiếp nhận và xác nhận:</b> tiệm ghi nhận và phản hồi ban đầu trong vòng 24 giờ.</li><li><b>Kiểm tra và đề xuất phương án:</b> tiệm đối chiếu dữ liệu đơn hàng, lịch sử giao nhận hoặc làm việc với đơn vị vận chuyển để xác minh nguyên nhân và đưa ra phương án (đổi mới, gửi bù, giảm giá hoặc hoàn tiền).</li><li><b>Kết thúc khiếu nại:</b> thời hạn dự kiến 3–5 ngày làm việc; nếu cần chờ đơn vị vận chuyển xác minh có thể kéo dài nhưng tối đa không quá 10 ngày làm việc. Riêng khiếu nại về thông tin cá nhân: tối đa 05 ngày làm việc.</li></ol>
+<h3>Thời hạn theo từng loại vấn đề</h3><ul><li><b>Giao chậm, thất lạc:</b> phản hồi trong 24 giờ; giải quyết dự kiến 3–5 ngày làm việc, tối đa 10 ngày làm việc.</li><li><b>Hàng lỗi, sai, thiếu:</b> phản hồi trong 24 giờ, xác nhận phương án trong 48 giờ; đổi hoặc hoàn tiền trong 3–5 ngày làm việc sau khi thống nhất (hoặc sau khi tiệm nhận lại hàng).</li><li><b>Thanh toán, hoàn tiền:</b> phản hồi trong 24 giờ; giải quyết trong 3–5 ngày làm việc.</li><li><b>Thông tin cá nhân:</b> tiếp nhận, xác minh trong 01 ngày; giải quyết tối đa 05 ngày làm việc.</li></ul>
+<h3>Về trợ lý ảo (chatbot)</h3><p>Website tiemgiaythuba.store có trợ lý ảo tự động giúp giải đáp nhanh thông tin cơ bản về sản phẩm và cách đặt hàng. Nếu câu trả lời tự động chưa giải quyết được vấn đề, bạn không đồng ý với phản hồi đó, hoặc có khiếu nại về đơn hàng, bạn luôn có thể bấm “Nhắn tiệm” trong khung chat để trao đổi trực tiếp; chủ tiệm sẽ xem xét và đưa ra quyết định cuối cùng.</p></details>
+</div></dialog>
+<script>
+function openInfo(id){
+  const d=document.getElementById('infoDialog');
+  d.querySelectorAll('details').forEach(x=>x.open=x.id==='info-'+id);
+  if(!d.open){d.showModal();d.focus();}
+  d.classList.add('open');
+}
+(() => {
+  const d=document.getElementById('infoDialog');
+  d.addEventListener('click',e=>{if(e.target===d)d.close();});
+  d.addEventListener('close',()=>d.classList.remove('open'));
+  d.addEventListener('keydown',e=>e.stopPropagation());
+})();
+</script>
+<dialog class="policy-dialog wait-dialog" id="waitDialog" tabindex="-1" autofocus aria-labelledby="waitName">
     <div class="wait-body">
       <h3 id="waitName"></h3>
       <form id="waitForm" onsubmit="submitWaitlist(event)" novalidate>
@@ -912,7 +1073,8 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
           </div>
         </div>
         <div class="wait-field">
-          <label for="waitPhone" class="wait-label">Số Zalo</label>
+          <button type="button" class="link-btn" onclick="openInfo('privacy')">Chính sách bảo mật</button>
+<label for="waitPhone" class="wait-label">Số Zalo</label>
           <input id="waitPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="0xxx">
         </div>
         <p id="waitError" role="alert"></p>
@@ -1102,6 +1264,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
 
           <p class="policy-note">Khi bấm “Đặt hàng”, bạn đồng ý với <button type="button" class="policy-link" aria-haspopup="dialog" onclick="openPolicy()">chính sách giao hàng &amp; đổi trả</button>.</p>
 
+          <label class="agree"><input type="checkbox" required> <span>Tôi đồng ý với <button type="button" class="link-btn" onclick="openInfo('terms')">điều kiện mua hàng</button> và <button type="button" class="link-btn" onclick="openInfo('privacy')">chính sách bảo mật</button>.</span></label>
           <button type="submit" class="submit-order-btn" id="submitOrderBtn">Đặt hàng</button>
         </form>
       </div>
@@ -1131,6 +1294,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
   <!-- Lightbox phóng to ảnh -->
   <div class="lightbox-backdrop" id="imgLightbox" onclick="this.classList.remove('open')">
     <img id="lightboxImg" src="" alt="Ảnh phóng to" />
+    <button type="button" class="close-btn" aria-label="Đóng ảnh" style="position:absolute;top:16px;right:16px">×</button>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -1868,6 +2032,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     }
 
     function switchView(mode) {
+      document.getElementById("viewHome").classList.toggle("active", mode === "home");
       document.getElementById("viewChat").classList.toggle("active", mode === "chat");
       document.getElementById("viewCatalog").classList.toggle("active", mode === "catalog");
 
@@ -2141,7 +2306,92 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     }
 
     let feedbackLoadFailed = false;
+    function renderHome() {
+      const split = p => (Array.isArray(p.imageUrls) && p.imageUrls.length ? p.imageUrls : String(p.imageUrl || "").split(/[\n,]+/)).map(u => String(u || "").trim()).filter(Boolean);
+      const all = (products || []).filter(p => p && p.visible !== false && split(p).length);
+      const picked = all.filter(p => p.homeFeatured === true);
+      let list = (picked.length ? picked : all).slice(0, 8);
+      const chosen = (window.homeSlides || []).map(x => {
+        const p = all.find(a => String(a.id) === String(x.id));
+        return p && x.u ? { ...p, imageUrls: [x.u] } : null;
+      }).filter(Boolean);
+      if (chosen.length) list = chosen;
+      const strip = document.getElementById("homeStrip"), dots = document.getElementById("homeDots");
+      const key = list.map(p => p.id + split(p)[0]).join("|");
+      if (strip.dataset.key !== key || !list.length) {
+        strip.dataset.key = key;
+        strip.replaceChildren(...(list.length > 1 ? [0, 1, 2] : [1]).flatMap(copy => list.map(p => {
+          const b = document.createElement("button"), im = document.createElement("img"), t = document.createElement("span");
+          b.type = "button"; b.className = "home-item"; im.src = split(p)[0]; im.alt = ""; t.textContent = p.name || "";
+          b.append(im, t);
+if (copy !== 1) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
+          b.onclick = () => {
+            switchView("catalog");
+            const q = document.getElementById("productSearch");
+            q.value = p.name; q.dispatchEvent(new Event("input", { bubbles: true }));
+          };
+          return b;
+        })));
+        dots.replaceChildren(...list.map(() => document.createElement("i")));
+        if (!list.length) strip.innerHTML = '<p class="home-empty" style="flex:1">Ảnh giấy sẽ hiện ở đây khi danh mục tải xong.</p>';
+        recenterHome(true);
+      }
+      const items = (Array.isArray(publishedFeedbacks) ? publishedFeedbacks : []).filter(f => f && f.status === "published" && f.content).slice(0, 2);
+      document.getElementById("homeReviews").innerHTML = items.length ? items.map(f =>
+        `<article class="feedback-card"><div class="home-thumbs">${getFeedbackImageUrls(f).slice(0, 3).map(u => `<img src="${escapeHtml(u)}" alt="" loading="lazy">`).join("")}</div><div class="feedback-card-quote">“${escapeHtml(f.content)}”</div><div class="feedback-card-meta"><strong>${escapeHtml(getPublicFeedbackCustomer(f))}</strong>${f.verifiedPurchase || f.orderId ? '<span class="feedback-card-badge">✓ Đã mua tại tiệm</span>' : ""}</div></article>`).join("")
+        : '<p class="home-empty">Tiệm đang cập nhật chia sẻ của khách.</p>';
+    }
+
+    function homeSlideIndex() {
+      const strip = document.getElementById("homeStrip"), mid = strip.scrollLeft + strip.clientWidth / 2;
+      let best = 0, gap = Infinity;
+      strip.querySelectorAll(".home-item").forEach((el, i) => {
+        const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
+        if (d < gap) { gap = d; best = i; }
+      });
+      return best;
+    }
+    // Đưa ảnh đang xem về lượt giữa; ảnh hai bên giống hệt nên mắt không thấy bước nhảy
+function recenterHome(reset) {
+const strip = document.getElementById("homeStrip"), items = strip.querySelectorAll(".home-item"), n = document.querySelectorAll("#homeDots i").length;
+if (!n || !strip.clientWidth) return;
+let i = reset ? 0 : homeSlideIndex();
+const to = items.length > n ? n + (i % n) : i;
+if (reset || to !== i) {
+strip.classList.add("jump");
+strip.scrollLeft = items[to].offsetLeft - (strip.clientWidth - items[to].offsetWidth) / 2;
+markHomeSlide();
+requestAnimationFrame(() => requestAnimationFrame(() => strip.classList.remove("jump")));
+} else markHomeSlide();
+}
+function markHomeSlide() {
+      const i = homeSlideIndex();
+      ["#homeStrip .home-item", "#homeDots i"].forEach(q => document.querySelectorAll(q).forEach((el, n) => el.classList.toggle("on", q.includes("Dots") ? n === i % document.querySelectorAll(q).length : n === i)));
+    }
+    let homeTouched = 0;
+    document.addEventListener("DOMContentLoaded", () => {
+      const badge = document.getElementById("cartBadge");
+      const sync = () => badge.toggleAttribute("data-empty", !(parseInt(badge.textContent, 10) > 0));
+      new MutationObserver(sync).observe(badge, { childList: true, characterData: true, subtree: true });
+      sync();
+    });
+    document.addEventListener("DOMContentLoaded", () => {
+      const strip = document.getElementById("homeStrip");
+      
+      let settle, width = 0;
+strip.addEventListener("scroll", () => { markHomeSlide(); clearTimeout(settle); settle = setTimeout(recenterHome, 140); }, { passive: true });
+new ResizeObserver(() => { if (strip.clientWidth !== width) { recenterHome(!width); width = strip.clientWidth; } }).observe(strip);
+      ["pointerdown", "wheel", "focusin"].forEach(n => strip.addEventListener(n, () => homeTouched = Date.now(), { passive: true }));
+      setInterval(() => {
+        const items = strip.querySelectorAll(".home-item");
+        if (items.length < 2 || document.hidden || !strip.offsetParent || Date.now() - homeTouched < 9000 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const el = items[(homeSlideIndex() + 1) % items.length];
+        strip.scrollTo({ left: el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+      }, 4500);
+    });
+
     function renderPublishedFeedbacks() {
+      renderHome();
       const list = document.getElementById("feedbackList");
       if (!list) return;
       if (feedbackLoadFailed) {
@@ -2158,13 +2408,8 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
           const publicCustomer = getPublicFeedbackCustomer(item);
           const imageUrls = getFeedbackImageUrls(item);
           const galleryId = `feedbackGallery${itemIndex}`;
-          const gallery = imageUrls.length ? `<div class="feedback-gallery">
-            <div class="feedback-gallery-track" id="${galleryId}" aria-label="Ảnh đánh giá của ${escapeHtml(publicCustomer)}" onscroll="updateFeedbackGalleryCounter('${galleryId}')">
-              ${imageUrls.map((url, imageIndex) => `<div class="feedback-gallery-slide"><img src="${escapeHtml(url)}" alt="Ảnh ${imageIndex + 1} của ${escapeHtml(publicCustomer)}" loading="lazy" onerror="this.style.opacity='.25'" /></div>`).join("")}
-            </div>
-            ${imageUrls.length > 1 ? `<button type="button" class="feedback-gallery-arrow feedback-gallery-prev" aria-label="Ảnh trước" onclick="scrollFeedbackGallery('${galleryId}',-1)">‹</button><button type="button" class="feedback-gallery-arrow feedback-gallery-next" aria-label="Ảnh tiếp theo" onclick="scrollFeedbackGallery('${galleryId}',1)">›</button><span class="feedback-gallery-count" id="${galleryId}Counter">1 / ${imageUrls.length}</span>` : ""}
-          </div>` : "";
-          const verified = (item.verifiedPurchase || item.orderId) ? `<span class="feedback-card-badge">✓ Đã mua tại tiệm</span>` : "";
+          const gallery = imageUrls.length ? `<div class="fb-thumbs">${imageUrls.map((url, i) => `<button type="button" class="fb-thumb" aria-label="Phóng to ảnh ${i + 1} của ${escapeHtml(publicCustomer)}"><img src="${escapeHtml(url)}" alt="" loading="lazy"></button>`).join("")}</div>` : "";
+      const verified = (item.verifiedPurchase || item.orderId) ? `<span class="feedback-card-badge">✓ Đã mua tại tiệm</span>` : "";
           const linkedProducts = getFeedbackLinkedProducts(item);
           const date = item.purchaseDate && !item.hidePurchaseDate ? `<span>Mua ngày ${escapeHtml(feedbackDateDisplay(item.purchaseDate))}</span>` : "";
           const linkedByName = new Map(linkedProducts.map(product => [String(product.name || "").trim().toLowerCase(), product]));
@@ -3808,7 +4053,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       document.getElementById("cartDrawer").classList.toggle("has-items", cart.length > 0);
 
       if (!cart.length) {
-        listEl.innerHTML = `<div style="text-align:center; padding:26px 12px; color:var(--text-muted); font-size:14px;">Giỏ hàng đang trống.<br/>Bạn có thể hỏi trợ lý Thứ Ba hoặc chọn mẫu ở tab <strong>Danh mục</strong> nhé!</div>`;
+        listEl.innerHTML = `<div style="text-align:center; padding:26px 12px; color:var(--text-muted); font-size:14px;">Giỏ hàng đang trống.<br/><button type="button" class="btn-order" style="margin-top:14px" onclick="closeCart();switchView('catalog')">Xem sản phẩm</button></div>`;
         if (voucherBox) voucherBox.style.display = "none";
         if (preorderNotice) preorderNotice.style.display = "none";
         if (fsBox) { fsBox.style.display = "none"; fsBox.innerHTML = ""; }
@@ -4793,7 +5038,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
       });
       let guideSeen = false;
       try { guideSeen = localStorage.getItem(BUYER_GUIDE_SEEN_KEY) === "1"; } catch (e) {}
-      if (!guideSeen) setTimeout(openBuyerGuide, 420);
+      
     });
   </script>
 <script>
@@ -4890,14 +5135,7 @@ div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; 
     document.addEventListener("contextmenu", e => { if (e.target.closest(".product-card .prod-img")) e.preventDefault(); });
   })();
 </script>
-<script>
-  (() => {
-    const btn = document.getElementById("moreBtn"), menu = document.getElementById("moreMenu");
-    const set = open => { menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
-    document.addEventListener("click", e => set(btn.contains(e.target) && menu.hidden));
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { set(false); btn.focus(); } });
-  })();
-</script>
+
 <script>
 // Lưu ý trong chat chỉ hiện đầy đủ lúc đầu; khi khách gõ hoặc đã nhắn thì thu về nút "i".
 (() => {
@@ -4976,6 +5214,7 @@ function shareProduct(id) {
   const overlays = [
     ["imgLightbox", el => el.classList.remove("open")],
     ["policyDialog", () => closePolicy()],
+    ["infoDialog", el => el.close()],
     ["buyerGuideBackdrop", () => closeBuyerGuide()],
     ["lookupOrderModal", () => closeLookupOrderModal()],
     ["feedbackDrawer", () => closeFeedbackPanel()],
@@ -5209,6 +5448,7 @@ html[data-font="lg"] :is(.card,.modal-card):not(:is(.card,.modal-card) *){zoom:1
 <script>
 window.applyShopUi=function(u){
   if(!u)return;applyTone(u.tone||'kem');
+  window.homeSlides=Array.isArray(u.homeSlides)?u.homeSlides:[];if(typeof renderHome==='function')renderHome();
   window.setShopGlass&&setShopGlass(u.glass);
   document.documentElement.dataset.font=u.font||'md';
   window.shopPaused=u.paused?(u.pauseMsg||'Tiệm đang tạm ngưng nhận đơn, bạn quay lại sau nhé.'):'';
@@ -5277,18 +5517,25 @@ html body :is(.btn-order:not(.secondary),.submit-order-btn,.send-btn,.cat-pill.a
 (() => {
   const head = document.querySelector(".header"), input = document.getElementById("productSearch");
   if (!head || !input) return;
-  const measure = () => document.documentElement.style.setProperty("--hd", head.offsetTop + head.offsetHeight + 8 + "px");
-  new ResizeObserver(() => { if (!head.classList.contains("is-away")) measure(); }).observe(head);
+  // Không đo theo vị trí header, vì lúc đang ẩn hoặc đang trượt thì vị trí đó sai.
+  const measure = () => document.documentElement.style.setProperty("--hd", head.offsetHeight ? "calc(" + (head.offsetHeight + 16) + "px + env(safe-area-inset-top, 0px))" : "8px");
+  new ResizeObserver(measure).observe(head, { box:"border-box" });
   const show = () => head.classList.remove("is-away");
   const last = new WeakMap();
+  // Đổi trang (trang chủ, danh mục, chat) thì hiện lại header và đo lại.
+  const views = new MutationObserver(() => { show(); requestAnimationFrame(measure); });
+  document.querySelectorAll(".view-panel").forEach(v => views.observe(v, { attributes:true, attributeFilter:["class"] }));
   document.addEventListener("scroll", e => {
     const el = e.target;
     if (!el.classList || !el.classList.contains("view-panel") || el.id === "viewChat") return;
     const y = Math.max(0, el.scrollTop), dy = y - (last.get(el) || 0);
     if (Math.abs(dy) < 8 && y > 10) return;
     last.set(el, y);
-    const busy = document.activeElement === input || !document.getElementById("moreMenu").hidden;
-    head.classList.toggle("is-away", !busy && dy > 0 && y > 80 && el.scrollHeight - el.clientHeight > 240);
+    const busy = document.activeElement === input ;
+    // Ẩn sớm; chỉ hiện lại khi đã qua dòng ship + lọc nhanh hoặc về đầu trang.
+      const f = el.id === "viewCatalog" && document.getElementById("catFilter");
+      const clear = f ? f.getBoundingClientRect().bottom - el.getBoundingClientRect().top + y : 0;
+      head.classList.toggle("is-away", !busy && y > 8 && (dy > 0 || y <= clear));
   }, { capture:true, passive:true });
   document.addEventListener("click", () => setTimeout(() => {
     const panel = document.querySelector(".view-panel.active");
@@ -5739,7 +5986,7 @@ html body :is(.buyer-guide,.policy-dialog,.drawer-panel,.more-menu,.catalog-sort
 html body .header:not(#_):not(#_):not(#_)::before { border:var(--vien)!important; box-shadow:0 2px 10px rgba(72,45,32,.07)!important; }
 
 /* Ô tìm, ô nhập, ô chọn, nút phụ, thẻ danh mục */
-html body :is(.hd-search,input.form-input,textarea.form-input,.form-select,.form-textarea,.chat-input,.wait-body input,#checkoutForm input:not([type="checkbox"],[type="radio"]),.tg-select-trigger,.contact-channel-trigger,.catalog-sort-trigger,.cat-pill:not(.active),.chip,.catalog-refresh-btn,.header-icon-btn:not(.cart-trigger),.floating-cat-btn,.btn-order.secondary,.catalog-stock-toggle:not(.active),.pay-choice-btn:not(.active),.qty-btn,.mix-step-btn,.close-btn,.buyer-guide-close,.social-btn:not(:hover)):not(#_):not(#_):not(#_) { border:var(--vien)!important; box-shadow:0 1px 4px rgba(72,45,32,.05)!important; }
+html body :is(.hd-search,input.form-input,textarea.form-input,.form-select,.form-textarea,.chat-input,.wait-body input,#checkoutForm input:not([type="checkbox"],[type="radio"]),.tg-select-trigger,.contact-channel-trigger,.catalog-sort-trigger,.cat-pill:not(.active),.chip,.catalog-refresh-btn,.header-icon-btn:not(.cart-trigger),.floating-cat-btn,.btn-order.secondary,.catalog-stock-toggle:not(.active),.pay-choice-btn:not(.active),.qty-btn,.mix-step-btn,.close-btn,.buyer-guide-close,.social-btn:not(:hover)):not(#_):not(#_):not(#_) { border:var(--vien)!important; box-shadow:0 1px 4px rgba(var(--son-rgb),.07)!important; }
 
 /* Nút tô màu: bỏ vệt trắng ở mép trên */
 html body :is(.btn-order:not(.secondary),.submit-order-btn,.send-btn,.cat-pill.active,.order-confirm-cta,.buyer-guide-start,.buyer-guide-chat,.feedback-cart-btn,.header .cart-trigger,.btn-add-mini):not(#_):not(#_):not(#_) { border-color:transparent!important; background-origin:border-box!important; box-shadow:0 2px 8px rgba(var(--son-rgb),.22)!important; }
@@ -5754,5 +6001,222 @@ html body .tg-select.open .tg-select-trigger:not(#_):not(#_):not(#_),
 html body .hd-search:focus-within:not(#_):not(#_):not(#_) { border-color:var(--son)!important; }
 html body :is(button,[role="button"]):focus-visible:not(#_):not(#_):not(#_) { outline:1.5px solid var(--son); outline-offset:2px; }
 </style>
+<style id="kinh-long-ro-va-de-doc">
+/* 1. Hộp chính sách gần đặc để dễ đọc, viền theo chuẩn chung */
+html body dialog:is(#infoDialog,#policyDialog):not(#_):not(#_):not(#_):not(#_):not(#_) { background:linear-gradient(150deg,rgba(255,255,255,calc(var(--ga,.46) + .3)),rgba(255,250,244,var(--ga,.46)) 45%,rgba(255,247,238,var(--ga,.46)) 70%,rgba(255,255,255,calc(var(--ga,.46) + .2)))!important; -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.9)!important; backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(1.9)!important; border:var(--vien)!important; box-shadow:0 18px 48px rgba(72,45,32,.18)!important; }
+html body dialog:is(#infoDialog,#policyDialog):not(#_):not(#_)::backdrop { background:rgba(70,48,36,.18); -webkit-backdrop-filter:none; backdrop-filter:none; }
+/* 2. Chữ chính sách thoáng hơn */
+html body .policy-dialog .policy-body li { margin-bottom:9px; line-height:1.65; }
+html body .policy-dialog .policy-body h3 { margin:18px 0 8px; padding-top:12px; border-top:1px solid rgba(var(--son-rgb),.16); }
+html body .policy-dialog .policy-body details { border-bottom:1px solid rgba(var(--son-rgb),.12); }
+/* Chân trang gom giữa trên máy tính */
+html body .site-foot .foot-links { max-width:600px; margin-left:auto!important; margin-right:auto!important; }
+/* Mép kính bắt sáng + độ dày + vệt phản chiếu */
+html body :is(.header-icon-btn:not(.cart-trigger),.floating-cat-btn,.chip,.home-more,.btn-order.secondary,.promo-banner,.catalog-sort-trigger,.catalog-refresh-btn,.close-btn):not(#_):not(#_):not(#_) {
+ background:linear-gradient(145deg,rgba(255,255,255,calc(var(--ga,.46) + .25)) 0%,rgba(255,255,255,calc(var(--ga,.46) * .5)) 50%,rgba(255,255,255,var(--ga,.46)) 100%)!important;
+ -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(2)!important; backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(2)!important;
+ border:1px solid rgba(255,255,255,.85)!important;
+ box-shadow:inset 1.5px 1.5px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.9),inset 0 -7px 12px rgba(var(--son-rgb),.08),0 8px 20px rgba(72,45,32,.14)!important; }
+html body .header.header::before { box-shadow:inset 1.5px 1.5px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.9),0 10px 26px rgba(72,45,32,.14)!important; }
+</style>
+<style id="trang-chu-gon">
+html body .app-shell { border-left:0!important; border-right:0!important; box-shadow:none!important; }
+/* Đánh giá: ảnh bên trái, lời khách bên phải; màn rộng chia 2 cột */
+html body #homeReviews { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; max-width:760px; margin:0 auto 14px; }
+html body #homeReviews > .home-empty { grid-column:1/-1; }
+html body #homeReviews .feedback-card { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto 1fr; column-gap:14px; row-gap:8px; margin:0; padding:14px; text-align:left; border-radius:18px; background:rgba(255,253,249,.82)!important; border:1px solid rgba(124,90,70,.12)!important; box-shadow:0 4px 14px rgba(72,45,32,.06)!important; }
+html body #homeReviews .home-thumbs { grid-row:1/3; display:block; margin:0; }
+html body #homeReviews .home-thumbs:empty { display:none; }
+html body #homeReviews .home-thumbs img { width:88px; height:88px; object-fit:cover; border-radius:12px; display:block; }
+html body #homeReviews .home-thumbs img ~ img { display:none; }
+html body #homeReviews .home-thumbs:empty ~ * { grid-column:1/-1; }
+html body #homeReviews .feedback-card-quote { margin:0; line-height:1.55; }
+html body #homeReviews .feedback-card-meta { margin:0; align-self:end; font-size:12.5px; opacity:.75; }
+/* Liên kết chính sách: danh mục 2 cột trên một tấm kính, theo cài đặt kính của admin */
+html body .site-foot nav.foot-links:not(#_):not(#_):not(#_):not(#_) { display:grid; grid-template-columns:1fr 1fr; column-gap:22px; max-width:480px; margin:10px auto 18px!important; padding:4px 18px; border-radius:20px; border:1px solid rgba(255,255,255,.7)!important; background:rgba(255,255,255,var(--ga,.46))!important; -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important; backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(1.8)!important; box-shadow:inset 1px 1px 1px #fff,0 6px 18px rgba(72,45,32,.08)!important; }
+html body .site-foot .foot-links button:not(#_) { display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; min-height:46px; padding:8px 0; margin:0; text-align:left; text-decoration:none; background:none!important; border:0!important; border-bottom:1px solid rgba(124,90,70,.13)!important; border-radius:0; box-shadow:none!important; }
+html body .site-foot .foot-links button:nth-last-child(-n+2):not(#_):not(#_) { border-bottom:0!important; }
+html body .site-foot .foot-links button::after { content:"›"; font-size:17px; color:var(--son-d); opacity:.6; }
+/* Nút xem đánh giá: viền mảnh */
+html body .home-more:not(#_):not(#_):not(#_):not(#_) { border:1px solid rgba(124,90,70,.18)!important; box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(72,45,32,.08)!important; }
+</style>
+<style id="anh-danh-gia-om-sat">
+html body .feedback-gallery:not(#_) { background:transparent!important; }
+html body .feedback-gallery-track:not(#_) { align-items:center; }
+html body .feedback-gallery-slide:not(#_) { height:auto; display:flex; justify-content:center; align-items:center; }
+html body .feedback-gallery-slide img:not(#_) { width:auto; height:auto; max-width:100%; max-height:min(65vh,560px); flex:0 1 auto; border-radius:14px; }
+</style>
+<style id="chan-trang-va-dau-trang">
+html body .site-foot:not(#_) { padding-bottom:calc(20px + env(safe-area-inset-bottom,0px)); }
+html body .floating-cat-btn.o-chan-trang:not(#_):not(#_) { opacity:0; visibility:hidden; pointer-events:none; }
+html body .header .header-actions:not(#_) { gap:6px; }
+html body .header .cart-trigger:not(#_) { display:grid; place-items:center; padding:0; }
+html body .header .cart-trigger svg:not(#_):not(#_) { width:19px; height:19px; margin:0; position:static; transform:none; }
+@media (max-width:374px){ html body .header .brand-title:not(#_){ font-size:15px; } html body .header .brand-sub:not(#_){ display:none; } }
+</style>
+<script>
+(()=>{
+  const btn=document.getElementById('floatingCatBtn'),seen=new Set();
+  if(!btn||!window.IntersectionObserver)return;
+  const io=new IntersectionObserver(list=>{list.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));btn.classList.toggle('o-chan-trang',seen.size>0);});
+  document.querySelectorAll('.site-foot').forEach(f=>io.observe(f));
+})();
+</script>
+<style id="chu-va-may-tinh">
+html body #viewCatalog .catalog-wrap { padding-bottom:0!important; }
+/* Trang chủ chỉ dùng 4 cỡ chữ: 24, 18, 14, 13 */
+html body #viewHome .home-hero h2 { font-size:24px; }
+html body #viewHome .home-sec h3, html body .site-foot strong { font-size:18px; }
+html body #viewHome :is(.home-hero p,.home-hero .tag,.home-hero button,.home-item span,.feedback-card-quote) { font-size:14px; }
+html body #viewHome :is(.feedback-card-meta,.home-more,.home-empty), html body .site-foot, html body .site-foot :is(div,button) { font-size:13px!important; }
+/* Máy tính: ảnh trang chủ gọn lại, thấy được vài ảnh cùng lúc */
+@media (min-width:700px) {
+  html body #viewHome .home-strip { padding-left:calc(50% - 114px); padding-right:calc(50% - 114px); }
+  html body #viewHome .home-item { flex:0 0 260px; }
+}
+</style>
+<style id="nhan-ten-giay">
+/* Tên giấy nằm trên thẻ kính lỏng đè lên ảnh */
+html body #viewHome .home-item span { position:absolute; left:10px; right:10px; bottom:10px; display:block; margin:0; padding:10px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.85); background:rgba(255,253,249,max(var(--ga,.46),.46)); -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8); backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(1.8); box-shadow:inset 1px 1px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.6),0 6px 16px rgba(72,45,32,.16); font:500 14px/1.4 Lora,serif; color:var(--son-d); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Làm mờ thẻ bên bằng ảnh, vì opacity trên cả thẻ sẽ làm kính mất khúc xạ */
+html body #viewHome .home-item { opacity:1; }
+html body #viewHome .home-item:not(.on) img { opacity:.7; }
+</style>
+<style id="danh-gia-bo-cuc">
+/* Nút tim luôn nằm bên trái */
+html body .feedback-card .feedback-like-btn { align-self:flex-start; }
+/* Chỉ 1 ảnh: ảnh lớn ngang thẻ trên điện thoại */
+html body .feedback-card .fb-thumbs .fb-thumb:only-child { flex:1 0 100%; width:100%; height:auto; aspect-ratio:16/10; }
+/* Màn rộng: 1 ảnh đứng cạnh lời khách */
+@media (min-width:560px) {
+  html body .feedback-card:has(.fb-thumb:only-child) { display:grid; grid-template-columns:180px minmax(0,1fr); grid-template-rows:auto 1fr; column-gap:16px; align-items:start; }
+  .feedback-card:has(.fb-thumb:only-child) > * { grid-column:1/-1; }
+  .feedback-card:has(.fb-thumb:only-child) > .fb-thumbs { grid-column:1; grid-row:1/3; }
+  .feedback-card:has(.fb-thumb:only-child) > .feedback-card-quote { grid-column:2; grid-row:1; }
+  .feedback-card:has(.fb-thumb:only-child) > .feedback-card-meta { grid-column:2; grid-row:2; align-self:end; }
+  html body .feedback-card .fb-thumbs .fb-thumb:only-child { aspect-ratio:1; }
+}
+</style>
+<style id="dong-bo-giao-dien">
+/* Một nét viền mảnh chung */
+html body :is(.header::before,.header-icon-btn:not(.cart-trigger),.hd-search,.promo-banner,.cat-pill:not(.active),.chip,.catalog-sort-trigger,.catalog-refresh-btn,.product-card,.mix-card,.feedback-card,.home-more,.btn-order.secondary,.site-foot nav.foot-links,.home-item,.ai-notice-bar,.msg-row.bot .msg-bubble,.chat-input,.close-btn,.floating-cat-btn):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border:1px solid rgba(var(--son-rgb),.16)!important; }
+/* Một công thức kính chung */
+html body :is(.header::before,.header-icon-btn:not(.cart-trigger),.floating-cat-btn,.chip,.home-more,.btn-order.secondary,.promo-banner,.catalog-sort-trigger,.catalog-refresh-btn,.close-btn):not(#_):not(#_):not(#_):not(#_) { -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important; backdrop-filter:var(--lq,) blur(var(--gb,7px)) saturate(1.8)!important; }
+/* Nút dễ bấm */
+html body .cat-pill { min-height:36px; flex-shrink:0; }
+html body .chip:not(#_) { min-height:36px; }
+html body .prod-share { width:36px; height:36px; min-width:36px; min-height:36px; }
+/* Cỡ chữ: nội dung 14, phụ 13, tiêu đề 18 */
+html body :is(.prod-specs,.promo-banner,.cat-pill,.catalog-sort-trigger,.ai-notice-bar):not(#_) { font-size:14px; }
+html body .site-foot nav.foot-links button:not(#_):not(#_) { font-size:13px!important; white-space:nowrap; }
+html body .site-foot nav.foot-links:not(#_):not(#_):not(#_):not(#_):not(#_) { box-shadow:0 1px 4px rgba(var(--son-rgb),.07)!important; column-gap:14px; padding-left:14px; padding-right:14px; }
+/* Khung lưu ý ở chat: một dòng, bấm để mở */
+.notice-head { display:flex; justify-content:space-between; gap:8px; width:100%; min-height:36px; align-items:center; padding:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+.ai-notice-bar:not(.mo) > :not(.notice-head) { display:none!important; }
+</style>
+<script>
+(() => {
+  const bar = document.querySelector("#viewChat .ai-notice-bar");
+  if (!bar) return;
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "notice-head"; b.setAttribute("aria-expanded", "false");
+  b.innerHTML = '<span>Lưu ý về trợ lý AI và lịch sử chat</span><span aria-hidden="true">▾</span>';
+  b.addEventListener("click", () => b.setAttribute("aria-expanded", String(bar.classList.toggle("mo"))));
+  bar.prepend(b);
+})();
+</script>
+<style id="anh-danh-gia-nho">
+.fb-thumbs { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; order:1; flex-shrink:0; }
+.fb-thumbs::-webkit-scrollbar { display:none; }
+.fb-thumb { flex:0 0 92px; width:92px; height:92px; padding:0; overflow:hidden; border:1px solid rgba(var(--son-rgb),.16); border-radius:14px; background:none; cursor:zoom-in; }
+.fb-thumb img { width:100%; height:100%; display:block; object-fit:cover; }
+html body .feedback-card:has(.fb-thumbs) { display:flex; flex-direction:column; gap:10px; }
+.feedback-card:has(.fb-thumbs) > .feedback-card-meta { order:2; }
+.feedback-card:has(.fb-thumbs) > :not(.fb-thumbs,.feedback-card-quote,.feedback-card-meta) { order:3; }
+/* Khung xem ảnh lớn, kính lỏng theo cài đặt trong admin */
+.fb-view { margin:auto; padding:10px; max-width:min(94vw,640px); border:1px solid rgba(var(--son-rgb),.16); border-radius:22px; background:rgba(255,252,247,var(--ga,.46)); -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8); backdrop-filter:blur(var(--gb,7px)) saturate(1.8); box-shadow:0 12px 32px rgba(43,36,32,.18); }
+.fb-view::backdrop { background:rgba(43,36,32,.45); }
+.fb-view img { display:block; max-width:100%; max-height:76vh; margin:auto; border-radius:14px; }
+.fb-view .close-btn { position:absolute; top:18px; right:18px; z-index:1; display:grid; place-items:center; padding:0; color:var(--son-d); font-family:inherit; line-height:1; }
+</style>
+<script>
+(() => {
+  const d = document.createElement("dialog");
+  d.className = "fb-view"; d.setAttribute("aria-label", "Ảnh đánh giá");
+  d.innerHTML = '<img alt="Ảnh đánh giá"><button type="button" class="close-btn" aria-label="Đóng ảnh">×</button>';
+  document.body.appendChild(d);
+  d.addEventListener("click", e => { e.stopPropagation(); if (e.target.tagName !== "IMG") d.close(); });
+  d.addEventListener("keydown", e => e.stopPropagation());
+  document.addEventListener("click", e => {
+    const t = e.target.closest(".fb-thumb");
+    if (!t) return;
+    d.querySelector("img").src = t.querySelector("img").src; d.showModal();
+  });
+})();
+</script>
+<style id="mua-hang-kinh-long">
+/* Khối mua hàng: phẳng, viền mảnh như các thẻ xung quanh */
+html body .product-card :is(.buy-modes,.buy-line .catalog-qty-stepper):not(#_):not(#_):not(#_):not(#_) { border:var(--vien)!important; background:rgba(255,255,255,.4)!important; box-shadow:none!important; }
+html body .product-card .buy-modes:not(#_):not(#_):not(#_):not(#_) { padding:4px; gap:4px; }
+html body .product-card .buy-mode:not(#_):not(#_):not(#_):not(#_) { border:1px solid transparent!important; background:transparent!important; box-shadow:none!important; transition:background .2s; }
+html body .product-card .buy-mode[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) { border-color:rgba(var(--son-rgb),.22)!important; background:rgba(var(--son-rgb),.1)!important; color:var(--son-d); }
+html body .product-card .buy-line .catalog-qty-btn:not(#_):not(#_):not(#_):not(#_) { border:0!important; background:transparent!important; box-shadow:none!important; }
+html body .product-card .btn-order.buy-add:not(.secondary):not(#_):not(#_):not(#_):not(#_) { border:0!important; background:rgba(var(--son-rgb),.9)!important; box-shadow:none!important; color:#fff; }
+/* Nút chia sẻ thẳng hàng với dòng đầu của tên */
+html body .product-card .prod-title:not(#_):not(#_):not(#_):not(#_) { line-height:26px; }
+html body .product-card .prod-share:not(#_):not(#_):not(#_):not(#_) { margin-top:-5px; margin-bottom:-5px; align-self:flex-start; }
+/* Tim luôn ở trái, kể cả khi thẻ chia 2 cột */
+html body .feedback-card .feedback-like-btn { justify-self:start; align-self:flex-start; }
+/* Thẻ tên: dùng chung viền với các khung khác */
+html body #viewHome .home-item span:not(#_):not(#_):not(#_):not(#_) { border:var(--vien)!important; box-shadow:0 2px 10px rgba(72,45,32,.06)!important; }
+</style>
+<style id="trang-chu-dien-thoai">
+@media (max-width:899px){
+  /* Nút giỏ ở trang chủ: bỏ khung bọc bên ngoài */
+  html body:has(#viewHome.active) .header.header.header{padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+  html body:has(#viewHome.active) .header.header.header::before{display:none!important}
+  /* Thu gọn phần đầu, logo lớn hơn cho đỡ trống */
+  html body #viewHome .home-hero:not(.home-cta){padding-top:0}
+  html body #viewHome .home-hero:not(.home-cta) img{width:112px;height:112px;margin-bottom:0}
+  html body #viewHome .home-hero:not(.home-cta) h2{margin-top:0}
+}
+</style>
+<dialog class="policy-dialog" id="msgDialog" aria-label="Nhắn tiệm">
+<div class="policy-head"><h2>Nhắn tiệm</h2><button type="button" class="close-btn" aria-label="Đóng" onclick="this.closest('dialog').close()">×</button></div>
+<div style="display:grid;gap:10px;padding:4px 18px 20px"><a class="btn-order" href="https://ig.me/m/tiemgiaythuba" target="_blank" rel="noopener noreferrer" onclick="this.closest('dialog').close()" style="display:flex;justify-content:center;align-items:center;min-height:44px;text-decoration:none">Nhắn qua Instagram</a><a class="btn-order secondary" href="https://m.me/tiemgiaythuba" target="_blank" rel="noopener noreferrer" onclick="this.closest('dialog').close()" style="display:flex;justify-content:center;align-items:center;min-height:44px;text-decoration:none">Facebook</a><a class="btn-order secondary" href="https://www.threads.com/@tiemgiaythuba" target="_blank" rel="noopener noreferrer" onclick="this.closest('dialog').close()" style="display:flex;justify-content:center;align-items:center;min-height:44px;text-decoration:none">Threads</a><a class="btn-order secondary" href="https://zalo.me/0982325823" target="_blank" rel="noopener noreferrer" onclick="this.closest('dialog').close()" style="display:flex;justify-content:center;align-items:center;min-height:44px;text-decoration:none">Zalo</a></div>
+</dialog>
+<script id="duong-dan-chinh-sach">
+// Đường dẫn riêng cho từng chính sách, ví dụ /#doi-tra
+(() => {
+  const MAP = { 'doi-tra':null, 'huong-dan':'order', 'thanh-toan':'pay', 'bao-mat':'privacy', 'dieu-kien':'terms', 'khieu-nai':'complain' };
+  const policy = document.getElementById('policyDialog'), info = document.getElementById('infoDialog');
+  const clean = () => location.pathname + location.search;
+  const current = () => {
+    if (policy.open) return 'doi-tra';
+    const d = info.open && info.querySelector('details[open]');
+    return d ? Object.keys(MAP).find(k => 'info-' + MAP[k] === d.id) : '';
+  };
+  // Đợi một nhịp để phần xử lý nút Quay lại ghi lịch sử xong rồi mới đổi địa chỉ
+  const sync = () => setTimeout(() => {
+    const key = current();
+    if (key) history.replaceState(history.state, '', '#' + key);
+    else if (location.hash.slice(1) in MAP) history.replaceState(history.state, '', clean());
+  }, 30);
+  const openFromHash = () => {
+    const key = location.hash.slice(1);
+    if (!(key in MAP) || key === current()) return;
+    history.replaceState(history.state, '', clean());
+    if (MAP[key]) { closePolicy(); openInfo(MAP[key]); }
+    else { info.close(); openPolicy(); }
+    sync();
+  };
+  const watch = new MutationObserver(sync);
+  [policy, info].forEach(d => watch.observe(d, { attributes:true, attributeFilter:['open'] }));
+  info.querySelectorAll('details').forEach(d => d.addEventListener('toggle', sync));
+  addEventListener('popstate', sync);
+  addEventListener('hashchange', openFromHash);
+  openFromHash();
+})();
+</script>
 </body>
 </html>
